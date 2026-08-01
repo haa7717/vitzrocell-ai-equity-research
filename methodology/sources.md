@@ -19,7 +19,7 @@ The research uses public disclosures and official or clearly identified secondar
 
 ## Secondary research used with explicit labeling
 
-- Korea IR Association company report for selected 2025 product-group estimates.
+- Korea IR Council company report for selected 2025 product-group estimates.
 - Samsung Securities earnings review for selected 2Q26 product-mix and one-off-cost observations.
 
 ## Methodological rule

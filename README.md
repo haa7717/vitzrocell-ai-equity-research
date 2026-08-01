@@ -4,26 +4,25 @@ A compact equity-research project using public filings, LLM-assisted document st
 
 ## Investment question
 
-> Can Vitzrocell's Smart Grid, High-Temperature and Military battery businesses justify its valuation without relying on AIDC optionality?
+> Can Vitzrocell's Smart Meter, High-Temperature and Defense battery businesses justify its valuation without relying on AI data-center optionality?
 
-**Base-case design choice:** AIDC-related revenue is set to zero.
+Base-case design choice: AI data-center revenue is set to zero.
 
 ## Key output
 
 | Metric | Base case |
 |---|---:|
 | Reference price | KRW 27,500 |
-| 12-month value | KRW 35,000 |
+| Base-case value | KRW 35,000 |
 | Rounded upside | 27% |
 | 2027E revenue | KRW 358.7bn |
 | 2027E operating margin | 29.0% |
 | 2027E EPS | KRW 1,910 |
-| Base-case AIDC revenue | Zero |
-
-The final one-page investment idea will be added after the repository URL is embedded in the PDF.
+| Base-case AI data-center revenue | Zero |
 
 ## View the research
 
+- [One-page investment idea](investment_idea/Minha_Lim_Vitzrocell_Investment_Idea.pdf)
 - [Historical analysis notebook](notebooks/01_historical_analysis.ipynb)
 - [Forecast and valuation notebook](notebooks/02_forecast_valuation.ipynb)
 - [Source-linked research dataset](data/vitzrocell_research_dataset.xlsx)
@@ -69,7 +68,7 @@ The LLM does **not** independently calculate the target price or overwrite sourc
 - Annual, quarterly, and preliminary periods are distinguished.
 - Data gaps are retained instead of silently filled.
 - Innova stand-alone performance is not presented as a verified fact where disclosure is insufficient.
-- AIDC revenue is zero in the Base case.
+- AI data-center revenue is zero in the Base case.
 - Bear, Base, and Bull scenarios are shown instead of a single-point forecast.
 
 ## Repository structure
