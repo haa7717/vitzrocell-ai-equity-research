@@ -1,0 +1,32 @@
+[
+  {
+    "record_id": "A-001",
+    "category": "Acquisition",
+    "metric_or_fact": "Innova acquisition completion date",
+    "value": "2025-10-01",
+    "unit": "date",
+    "period": "2025-10-01",
+    "scope": "transaction",
+    "classification": "reported_fact",
+    "source_id": "VITZ-08",
+    "source_page_or_section": "Official acquisition-completion release",
+    "source_excerpt": "as of October 1, 2025, it has successfully completed the acquisition",
+    "confidence": "high",
+    "follow_up": null
+  },
+  {
+    "record_id": "A-004",
+    "category": "Acquisition",
+    "metric_or_fact": "Innova stand-alone revenue and EBIT",
+    "value": null,
+    "unit": null,
+    "period": "FY2025-FY2026",
+    "scope": "subsidiary",
+    "classification": "data_gap",
+    "source_id": "VITZ-03; VITZ-08",
+    "source_page_or_section": null,
+    "source_excerpt": null,
+    "confidence": "low",
+    "follow_up": "Use scenario ranges; do not label acquisition contribution as organic growth."
+  }
+]

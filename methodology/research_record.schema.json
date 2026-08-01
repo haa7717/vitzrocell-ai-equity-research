@@ -1,0 +1,77 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "EquityResearchRecord",
+  "type": "object",
+  "required": [
+    "record_id",
+    "metric_or_fact",
+    "period",
+    "classification",
+    "source_id",
+    "confidence"
+  ],
+  "properties": {
+    "record_id": {
+      "type": "string"
+    },
+    "category": {
+      "type": "string"
+    },
+    "metric_or_fact": {
+      "type": "string"
+    },
+    "value": {},
+    "unit": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "period": {
+      "type": "string"
+    },
+    "scope": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "classification": {
+      "enum": [
+        "reported_fact",
+        "management_claim",
+        "external_signal",
+        "data_gap"
+      ]
+    },
+    "source_id": {
+      "type": "string"
+    },
+    "source_page_or_section": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "source_excerpt": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "confidence": {
+      "enum": [
+        "high",
+        "medium",
+        "low"
+      ]
+    },
+    "follow_up": {
+      "type": [
+        "string",
+        "null"
+      ]
+    }
+  },
+  "additionalProperties": false
+}
