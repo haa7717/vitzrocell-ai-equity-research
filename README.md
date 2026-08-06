@@ -22,6 +22,7 @@ Base-case design choice: AI data-center revenue is set to zero.
 
 ## View the research
 
+- [Four-page Korean company research report (PDF)](investment_idea/Minha_Lim_Vitzrocell_Company_Research_Report_KR.pdf)
 - [One-page investment idea](investment_idea/Minha_Lim_Vitzrocell_Investment_Idea.pdf)
 - [Historical analysis notebook](notebooks/01_historical_analysis.ipynb)
 - [Forecast and valuation notebook](notebooks/02_forecast_valuation.ipynb)
