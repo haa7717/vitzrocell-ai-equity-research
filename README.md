@@ -25,6 +25,8 @@ The December update reflects 3Q26 results, the August warehouse fire, the Innova
 
 ## View the research
 
+- [Korean company research report, Dec 2026 (latest)](investment_idea/Minha_Lim_Vitzrocell_Company_Research_Report_KR_202612.pdf)
+- [Korean company research report, Jul 2026](investment_idea/Minha_Lim_Vitzrocell_Company_Research_Report_KR.pdf)
 - [Four-page Korean company research report (PDF)](investment_idea/Minha_Lim_Vitzrocell_Company_Research_Report_KR.pdf)
 - [One-page investment idea](investment_idea/Minha_Lim_Vitzrocell_Investment_Idea.pdf)
 - [Historical analysis notebook](notebooks/01_historical_analysis.ipynb)
@@ -32,9 +34,7 @@ The December update reflects 3Q26 results, the August warehouse fire, the Innova
 - [Source-linked research dataset](data/vitzrocell_research_dataset.xlsx)
 - [Forecast model](data/vitzrocell_forecast_model.xlsx)
 - [Scenario valuation output](outputs/scenario_valuation.csv)
-- [LLM prompts](methodology/prompts.md)
-- [Source methodology](methodology/sources.md)
-
+  
 ## Workflow
 
 ```text
