@@ -10,15 +10,18 @@ Base-case design choice: AI data-center revenue is set to zero.
 
 ## Key output
 
-| Metric | Base case |
-|---|---:|
-| Reference price | KRW 27,500 |
-| Base-case value | KRW 35,000 |
-| Rounded upside | 27% |
-| 2027E revenue | KRW 358.7bn |
-| 2027E operating margin | 29.0% |
-| 2027E EPS | KRW 1,910 |
-| Base-case AI data-center revenue | Zero |
+| Metric | Dec 2026 (latest) | Jul 2026 |
+|---|---|---|
+| Reference price | KRW 25,050 | KRW 27,500 |
+| Base-case value | KRW 23,000 | KRW 35,000 |
+| Upside / downside | -8% | +27% |
+| View | Neutral | Positive |
+| 2027E revenue | KRW 325.8bn | KRW 358.7bn |
+| 2027E operating margin | 27.5% | 29.0% |
+| 2027E EPS | KRW 1,578 | KRW 1,910 |
+| Valuation method | 5-year DCF | Target P/E |
+
+The December update reflects 3Q26 results, the August warehouse fire, the Innova acquisition effect and the KRW 122bn capex plan. The notebooks, data files and AI data-center assumption in this repository relate to the July version.
 
 ## View the research
 
