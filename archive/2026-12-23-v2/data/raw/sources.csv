@@ -1,0 +1,43 @@
+source_id,provider,document,date,type,url,used_for
+D1,비츠로셀 / DART,2026년 3분기 분기보고서 (접수번호 20261112000289),2026-11-12,원문 공시,https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261112000289,"재무제표, 비용의 성격별 분류, 유형 및 무형자산 변동, 판관비, 주당이익, 제품별 매출, 투자계획, 소송, Innova 실적"
+D2,비츠로셀 / DART,2025년 3분기 분기보고서 (접수번호 20251112000115),2025-11-12,원문 공시,https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20251112000115,2025년 1~9월 제품별 매출
+D3,비츠로셀 / DART,수시공시의무관련사항 정정 (배당정책 변경),2026-12-01,원문 공시,https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261201900456,배당성향 최소 25%
+D4,비츠로셀 / KRX,2026년 기업가치 제고 계획,2026-07-01,공시 (AWAKEPLUS 재수록),https://awakeplus.co.kr/data/view/20260701900248,"2030년 매출 6,000억원, 신규사업 비중 11%"
+D5,비츠로셀 / DART 및 KIND,2025년 사업보고서 (접수번호 20260317000858),2026-03-17,원문 공시,https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260317000858,"통화별 금융자산과 부채, 환위험 민감도, 비용의 성격별 분류, 내용연수, 연간 실적"
+S1,StockAnalysis (S&P Global),082920 연간 및 분기 재무,2026-12-19,시장 데이터,https://stockanalysis.com/quote/kosdaq/082920/financials/,"2021~2025 연간, 분기 손익"
+S2,StockAnalysis (S&P Global),082920 현금흐름표 및 재무상태표,2026-10-05,시장 데이터,https://stockanalysis.com/quote/kosdaq/082920/financials/cash-flow-statement/,"감가상각비, CAPEX 5개년"
+S3,StockAnalysis (S&P Global),082920 통계,2026-12-15,시장 데이터,https://stockanalysis.com/quote/kosdaq/082920/statistics/,5년 베타 0.60
+M1,한국경제 코리아마켓,비츠로셀 시세,2026-12-23,시장 데이터,https://markets.hankyung.com/stock/082920,"12월 22일 종가 23,700원 (12월 23일 장중가에서 등락폭 역산)"
+M2,아시아경제,원달러 환율 마감,2026-12-22,언론,https://view.asiae.co.kr/article/2026122215364503609,현물 환율 1339.3원
+M3,아주경제 (한국은행 인용),2026년 분기 평균 환율,2026-09-30,언론,https://www.ajunews.com/view/20260930163849201,"4Q25 1448.0, 1Q26 1466.9, 2Q26 1501.9, 3Q26 1419.6"
+M4,X-Rates,월평균 원달러 환율,2026-12-21,시장 데이터,https://www.x-rates.com/average/?from=USD&to=KRW&amount=1&year=2026,"4Q26 월평균, 2024~2025 월평균"
+M5,베타뉴스,국고채 금리 마감,2026-12-22,언론,https://www.betanews.net/article/view/beta202612220109,국고채 10년 3.651%
+M6,조세금융신문 (한국공인회계사회 인용),2026년 시장위험프리미엄 설문,2026,언론,https://www.tfmedia.co.kr/news/article.html?no=204827,시장위험프리미엄 8.167%
+M7,파이낸셜뉴스,연말 환율 전망,2026-10-26,언론,https://www.fnnews.com/news/202610261532562824,1250원대 하락 전망 (약세 시나리오 참고)
+N1,한국경제,비오티센터 1220억원 투자,2026-08-26,언론,https://www.hankyung.com/article/202608264928h,연도별 투자 계획 750억원과 300억원과 170억원
+N2,디일렉,3분기 실적과 신사업 계획,2026-11-13,언론,https://www.thelec.kr/news/articleView.html?idxno=65404,"가이던스, 드론 1,300억원 및 커패시터 2,000억원 목표"
+N3,이데일리,Itron 손해배상 소송,2026-05-14,언론 (공시 인용),https://edaily.co.kr/News/Read?mediaCodeNo=257&newsId=05097126645448920,청구액 793만 달러
+N4,이데일리,창고 화재 - 삼성증권,2026-09-02,언론,https://www.edaily.co.kr/News/Read?newsId=02578086645576184,창고 2개 동 중 1개 동 화재
+N5,파이낸셜뉴스,IBK투자증권 화재 피해 추정,2026-09-01,언론,https://www.fnnews.com/news/202609010729529604,최대 300~400억원 추정
+N6,CNews,삼성증권 추정치,2026-12-09,언론,http://www.thecommoditiesnews.com/news/articleView.html?idxno=12292,"2026E 매출 3,032억원, 영업이익 849억원, 4Q26E 884/248억원, 목표주가 33,000원 (11월 13일 보고서 인용)"
+N7,글로벌이코노믹,상반기 실적,2026-08-13,언론,https://www.g-enews.com/article/Securities/2026/08/202608131037105611923c501012_1,2분기 임원 퇴직금 약 29억원
+N8,이데일리,2017년 화재보험금 수령,2017-10-12,언론,https://edaily.co.kr/News/Read?mediaCodeNo=257&newsId=03840886616092264,보험금 433.5억원
+N9,한국경제 코리아마켓,컨센서스 (8월 말),2026-08-28,언론,https://markets.hankyung.com/stock/082920,"2027E 매출 3,600억원, 영업이익 1,073억원"
+N10,이투데이,3분기 누적 실적과 성장 전망,2026-12-08,언론,https://www.etoday.co.kr/news/view/2655918,"Innova 2026년 1~9월 순이익 42억 1,200만원"
+N11,한국경제,장승국 대표 인터뷰 (델타 공급 협의),2026-06-23,언론,https://www.hankyung.com/article/202606231600i,커패시터 공급 협의 상황
+N12,시대,"화재 후 정상 조업, 열전지 증설",2026-09-03,언론,https://www.sidae.com/article/2026090316193945163,"9월 2일 조업 재개, 2027년 7월 관계사 열전지 증설"
+N13,한국경제,인도 BEL 앰플전지 공급계약,2026-05-26,언론 (공시 인용),https://www.hankyung.com/article/202605269940i,"1,361만 달러, 2026년 11월~2027년 10월"
+N14,IBK투자증권,비츠로셀 기업분석,2026-07-22,증권사 보고서,https://m.ibks.com/iko/IKO01/download.do?seq=12331&menuCode=IKO010201&attatchCd=ATTATCH1,"2026~2028년 추정 손익, 사업별 매출, 열전지 마진 10~15%, 관계사 증설"
+N15,뉴스토마토,스몰캡 탐방 비츠로셀,,언론,https://newstomato.com/ReadNews.aspx?no=681848,1991년 양산 시작
+P1,SEC,EnerSys의 Ultralife 인수 발표,2026-10-27,원문 공시,https://www.sec.gov/Archives/edgar/data/0000875657/000143774926033731/ex_1032342.htm,"주당 16달러, 기업가치 3.2억 달러"
+P2,SEC,Ultralife 3Q26 실적,2026-11-05,원문 공시,https://www.sec.gov/Archives/edgar/data/0000875657/000143774926035865/ex_1041256.htm,"TTM 조정 EBITDA 2,070만 달러, 석유가스 수요 둔화"
+P3,StockAnalysis,"ULBI, ENS, EVE Energy, Maxell 통계",2026-10~12,시장 데이터,https://stockanalysis.com/stocks/ens/statistics/,비교기업 배수와 수익성
+R1,Baker Hughes,북미 리그 수,2026-12-18,산업 데이터,https://rigcount.bakerhughes.com/,"미국 612기, 전년 대비 +70기"
+K1,한국IR협의회,비츠로셀 기업분석,2026-02-20,외부 리서치,https://file.alphasquare.co.kr/media/pdfs/company-report/260220_%EB%B9%84%EC%B8%A0%EB%A1%9C%EC%85%80%20-%20%EB%B3%B5%EC%82%AC%EB%B3%B8.pdf,"수출의 90%가 달러 거래, 시장별 성장률, 점유율, 원가율 추이"
+M8,아시아경제,원달러 환율 마감,2026-06-30,언론,https://view.asiae.co.kr/article/2026063015344807988,"6월 30일 종가 1,549.4원"
+M9,아시아경제,원달러 환율 마감,2026-09-30,언론,https://view.asiae.co.kr/article/2026093015594666636,"9월 30일 종가 1,352.8원"
+M10,마이데일리,월평균 환율,2026-11-02,언론,https://www.mydaily.co.kr/page/view/2026110210035254911,"7월 평균 1,488.92원 (IBK 추정 비교용)"
+M11,투어코리아 (네이버페이 증권 인용),주요 통화 환율,2026-12-22,언론,https://www.tournews21.com/news/articleView.html?idxno=150974,원캐나다달러 932.46원
+M12,"fxcod, wonforecast",원캐나다달러 환율,2026-11~12,시장 데이터,https://fxcod.com/cad-calculator,"4Q26 평균 940원 산정용 관측치 (11월 11일 939.0원, 12월 11일 923.6원, 12월 22일 932.5원)"
+N16,이데일리,2분기 실적 - 삼성증권,2026-07-22,언론,https://marketin.edaily.co.kr/News/ReadE?newsId=02807686645517472,"인센티브 등 일회성 약 40억원, 북미 경쟁사 화재 영향"
+P4,"야후 재팬, 10jqka, Yahoo Finance",비교기업 종가,2026-12-18~22,시장 데이터,https://finance.yahoo.co.jp/quote/6810.T,"Maxell 2,294엔, EVE Energy 40.81위안, EnerSys 135.14달러 (12월 18일)"

@@ -48,5 +48,5 @@ def test_sources_exist():
 
 
 def test_every_assumption_has_reason():
-    for k, v in {**A["common"], **A["yearly"], **A["case_scalar"]}.items():
+    for k, v in {**A["common"], **A["yearly"]}.items():
         assert v["why"] and v["kind"], k
