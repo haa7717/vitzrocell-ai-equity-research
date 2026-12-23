@@ -1,101 +1,79 @@
 # 비츠로셀 (082920) 기업분석
 
-공시 원문에서 시작해 추정, 밸류에이션, 보고서까지 이어지는 기업분석입니다. 가정을 바꾸면 결과가 다시 계산되는 Excel 모델이 중심입니다.
-
-**투자의견 중립, 적정가치 21,200원** (2026년 12월 22일 종가 23,700원, 5개년 DCF)
+**투자의견 중립, 적정가치 21,400원** (2026년 12월 22일 종가 23,700원 대비 -9.7%)
 
 | 파일 | 내용 |
 |---|---|
-| [Vitzrocell_Equity_Research.pdf](reports/Vitzrocell_Equity_Research.pdf) | 기업분석 보고서 6쪽 |
-| [Vitzrocell_Financial_Model.xlsx](model/Vitzrocell_Financial_Model.xlsx) | 재무모델 12개 시트. Cover에서 시나리오 선택, Assumptions에서 가정 변경 |
-| [Vitzrocell_Earnings_Update.pdf](reports/Vitzrocell_Earnings_Update.pdf) | 3Q26 실적 업데이트 1쪽 |
+| [기업분석 보고서](reports/Vitzrocell_Equity_Research.pdf) | 본문 6쪽, 부록 2쪽 |
+| [재무모델](model/Vitzrocell_Financial_Model.xlsx) | 매출, 비용, CAPEX, 운전자본, DCF를 수식으로 연결한 Excel |
+| [3분기 실적 업데이트](reports/Vitzrocell_Earnings_Update.pdf) | 1쪽 |
 
-<p><img src="docs/research_p1.png" width="49%" alt="보고서 1쪽: 요약과 적정가치 변경 요인"> <img src="docs/research_p5.png" width="49%" alt="보고서 5쪽: 현금흐름할인과 민감도"></p>
+<p><img src="docs/research_p1.png" width="49%" alt="보고서 1쪽, 투자 판단과 실적 전망"> <img src="docs/research_p5.png" width="49%" alt="보고서 5쪽, 증설 투자와 DCF"></p>
 
-## 핵심 결론
+## 투자 판단
 
-1. **환율이 가장 큰 변수입니다.** 제품 매출의 88%가 수출입니다. 환율이 50원 내리면 주당 가치가 약 1,390원 줄어듭니다.
-2. **화재손실은 188억원이 아니라 23.5억원입니다.** 12월 16일 보고서의 추정을 분기보고서 주석 31로 정정했습니다. 순이익 감소의 주된 원인은 금융자산 평가손실 100억원과 외환손실 39억원입니다.
-3. **1,220억원 증설은 공시 목표만으로는 가치를 낮춥니다.** 2031년 신사업 매출이 약 990억원은 되어야 투자하지 않은 경우와 가치가 같습니다.
+1. **물량은 늘지만 환율이 증가분을 상쇄합니다.** 2027년 매출은 고정환율로 6.8% 늘지만 보고 기준으로는 1.0% 증가에 그칩니다. 환율 50원마다 주당 가치가 약 990원 움직입니다.
+2. **1,220억원 증설은 2031년 매출 약 1,020억원을 넘어야 가치를 더합니다.** 공시 목표에서 도출한 기본 추정은 660억원이고, 확정된 공급계약은 확인되지 않습니다.
+3. **재무구조와 배당은 튼튼하지만 매수 근거로는 부족합니다.** 기준주가에 사서 3년 뒤 P/E 15배에 팔면 연 수익률이 0.8%입니다.
 
 | | 2025A | 2026E | 2027E | 2028E |
 |---|---:|---:|---:|---:|
-| 매출 (억원) | 2,431 | 2,950 | 2,987 | 3,271 |
-| 영업이익 (억원) | 693 | 814 | 745 | 781 |
-| EPS (원) | 1,266 | 1,347 | 1,366 | 1,427 |
+| 매출 (억원) | 2,431 | 2,930 | 2,959 | 3,237 |
+| 영업이익 (억원) | 693 | 821 | 775 | 788 |
+| EPS (원) | 1,266 | 1,359 | 1,424 | 1,448 |
 
-| 시나리오 | 환율 | 주당 가치 | 기준주가 대비 |
+| 시나리오 | 원달러 환율 | 주당 가치 | 기준주가 대비 |
 |---|---:|---:|---:|
-| 약세 | 1,250원 | 12,800원 | -46.2% |
-| 기본 | 1,340원 | 21,200원 | -10.7% |
-| 강세 | 1,430원 | 29,900원 | +26.1% |
+| 약세 | 1,250원 | 12,900원 | -45.6% |
+| 기본 | 1,340원 | 21,400원 | -9.7% |
+| 강세 | 1,430원 | 29,800원 | +25.7% |
 
-## 투자의견 변경 기록
+주가 18,600원 이하 또는 손익분기 매출을 뒷받침하는 공급계약이 확인되면 의견을 높입니다.
 
-| 날짜 | 의견 | 적정가치 | 방법 | 달라진 점 |
-|---|---|---:|---|---|
-| 2026.07.31 | 긍정 | 35,000원 | 목표 P/E 18.5배 | 최초 분석 |
-| 2026.12.16 | 중립 | 23,000원 | DCF, WACC 10.5% | 3분기 실적, 증설 계획 |
-| 2026.12.23 | 중립 | 21,200원 | DCF, WACC 9.6% | 환율 반영, 화재손실 정정, 화재 할증의 중복 제거 |
+## 모델에서 볼 부분
 
-이전 보고서와 코드는 [archive](archive)에 있습니다.
+- **Summary, Cases**: 결과와 조건별 민감도 19개. 모든 케이스가 수식으로 동시에 계산되며 마지막 행은 사용자 지정용입니다.
+- **Assumptions**: 모든 가정을 공시, 외부 자료, 회사 계획, 작성자 가정으로 구분하고 근거를 적었습니다.
+- **Revenue, Costs, CAPEX_DA, NWC, DCF**: 제품별 매출, 성격별 비용, 자산 분류별 상각, 계정별 운전자본, 날짜 기준 할인.
+- **NewBiz**: 증설 실행과 미실행의 현금흐름 차이, 손익분기 매출.
+- **Estimates**: 회사 가이던스와 증권사 추정 비교, IBK투자증권 추정과의 차이를 사업, 환율, 비용으로 분해.
+- **Raw_Data, Sources**: 공시 단위 그대로의 원자료와 출처.
 
-## 구조
+## 검증
 
-```text
-data/raw/*.csv          공시와 시장 데이터 (모든 행에 출처 번호)
-data/assumptions.json   가정과 근거 (기본, 약세, 강세)
-        │
-        ├─ src/validate.py        합계, 기간, 단위, 출처 검증
-        ├─ src/build_workbook.py  수식이 연결된 Excel 생성
-        ├─ src/model.py           같은 계산을 파이썬으로 따로 구현
-        │
-model/…Financial_Model.xlsx ──  src/build_reports.py ── reports/*.pdf
-        │
-tests/                  Excel 결과와 파이썬 결과 대조
-```
-
-보고서의 추정치와 재무 수치는 Excel 모델의 계산 결과에서 가져옵니다.
-
-## 실행
+- 1~9월 매출, 매출원가, 판관비, 영업이익, 순이익이 분기보고서와 일치하는지 Checks 시트에서 확인합니다(26개 항목).
+- 같은 로직을 [src/model.py](src/model.py)에 따로 작성해 케이스 18개의 주당 가치를 Excel과 대조합니다.
+- 공통 가정, 연도별 가정, 평가기준일을 바꾼 뒤 다시 계산해도 두 결과가 같은지 시험합니다.
+- 2026년 비용 구조로 2025년 1~9월 영업이익을 되돌려 계산하면 실제보다 4.2% 높습니다.
 
 ```bash
-pip install -r requirements.txt
-
-python src/validate.py         # 원자료 검증
-python src/build_workbook.py   # Excel 생성
-python src/recalc.py           # 수식 계산 (LibreOffice 필요, 또는 Excel에서 열고 저장)
-python -m pytest               # 검증
-python src/build_reports.py    # PDF 생성 (Noto Sans CJK KR 글꼴 필요)
+pip install -r requirements.txt   # LibreOffice와 Noto Sans CJK KR 글꼴 필요
+./build.sh                        # 가정, 모델, 계산, 보고서, 테스트를 순서대로 실행
 ```
 
-공시 수치를 OpenDART에서 다시 받아 대조하려면 [API 키](https://opendart.fss.or.kr)가 필요합니다.
+가정은 [src/make_assumptions.py](src/make_assumptions.py), 원자료는 [data/raw](data/raw)에 있습니다. Excel만 쓴다면 파일을 내려받아 파란 글씨를 바꾸면 됩니다.
 
-```bash
-export DART_API_KEY=발급받은_키
-python src/dart_collect.py --year 2026 --report 11014
-```
+## 자료와 한계
 
-## 검증한 것과 하지 못한 것
+- 3분기 분기보고서와 2025년 사업보고서 주석은 DART 원문에서 확인했습니다. 2021~2025년 연간 수치와 비교기업 지표 일부는 S&P Global 집계(StockAnalysis)입니다.
+- 회사는 제품별 이익률, 원재료 매입 통화, 신사업 이익률을 공시하지 않습니다. 재료비의 달러 연동 비율 71%는 매입채무의 달러 비중을 쓴 대용치입니다.
+- 증설 1,220억원은 언론에 보도된 회사 계획이며 별도 시설투자 공시는 확인하지 못했습니다.
+- 삼성증권 2026년 11월 13일 보고서는 원문을 열지 못해 언론에 인용된 2026년 수치만 비교했습니다.
+- `src/dart_collect.py`(OpenDartReader 대조)는 API 키가 없어 실행하지 않았습니다.
 
-- 원자료 검증 42개, Excel 내부 검증 23개, 자동 테스트 69개를 통과했습니다.
-- 시나리오와 민감도 17개는 Excel과 파이썬으로 각각 계산해 값이 같은지 확인했습니다.
-- OpenDART 수집 코드는 API 키가 없어 실제 서버에서 실행하지 못했고, 모의 데이터로만 시험했습니다. 3Q26 수치는 DART 공시 화면에서 옮긴 뒤 합계로 대조했습니다.
-- 2021~2025년 연간 수치와 비교기업 수치 일부는 S&P Global(StockAnalysis) 자료입니다.
-- 원가의 환율 연동 35%, 화재 확률, 소송 손실 확률, 신사업 1년 지연은 공시되지 않아 직접 정한 가정입니다. 근거는 Assumptions 시트에 있습니다.
+## 작성 방식
 
-## 참고한 자료
+투자 판단, 가정의 선택과 최종 검토는 작성자의 책임입니다. AI 도구(Claude)는 공시 자료 정리, Excel과 보고서 생성 코드 작성, 계산 대조와 문장 초안에 사용했습니다. 모델 점검 항목은 공개된 [financial-services 저장소](https://github.com/anthropics/financial-services)의 재무모델 점검 기준을 참고했습니다.
 
-- [Anthropic Financial Services](https://github.com/anthropics/financial-services): Excel 모델 점검 항목 (수식 일관성, 하드코딩, 영구가치 비중)
-- [OpenDartReader](https://github.com/FinanceData/OpenDartReader): 공시 수집
-- CFA Institute Research Challenge 2026 Waterloo 보고서: 보고서 구성
+## 변경 이력
 
-AI 도구를 자료 정리, 코드 작성, 문서 초안에 사용했습니다.
+| 날짜 | 의견 | 적정가치 | 주요 변경 |
+|---|---|---:|---|
+| 2026.07.31 | 긍정 | 35,000원 | 최초 분석, 목표 P/E 18.5배 |
+| 2026.12.16 | 중립 | 23,000원 | DCF로 변경, 3분기 실적 반영 |
+| 2026.12.23 1차 | 중립 | 21,200원 | 환율 하락 반영 |
+| 2026.12.23 최종 | 중립 | 21,400원 | 기준일 통일, 비용과 운전자본 재구성, 환노출 구분, 확률 가정 분리 |
 
-## English summary
-
-Equity research on Vitzrocell (KOSDAQ 082920), a Korean lithium primary battery maker. Neutral, fair value KRW 21,200 versus a KRW 23,700 reference price, from a five-year DCF. The Excel model is fully formula-driven and is cross-checked against an independent Python implementation. Reports are in Korean.
-
----
+이전 버전은 [archive](archive)에 있고, 1차 모델에서 최종 모델까지의 단계별 차이는 재무모델 Change_Log 시트에 있습니다.
 
 취업 포트폴리오용 개인 분석이며 투자 권유가 아닙니다.
