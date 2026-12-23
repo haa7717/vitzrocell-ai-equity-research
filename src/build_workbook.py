@@ -1,7 +1,7 @@
 """data/의 원자료와 가정으로 수식이 연결된 Excel 재무모델을 만든다.
 
 흐름: Raw_Data(공시 단위 그대로) → Hist(억원 환산) → Base_Year(출발점) → Assumptions → Revenue, Costs, CAPEX_DA, NWC → DCF → Cases → Summary
-추정 시트는 같은 행 구조의 케이스 블록 19개를 옆으로 나란히 두어 기본, 약세, 강세와 민감도를 동시에 계산한다.
+추정 시트는 같은 행 구조의 케이스 블록을 옆으로 나란히 두어 기본, 약세, 강세와 민감도를 동시에 계산한다.
 """
 from __future__ import annotations
 import datetime as dt
@@ -10,6 +10,7 @@ from pathlib import Path
 import pandas as pd
 from openpyxl import Workbook
 from openpyxl.formatting.rule import CellIsRule, FormulaRule
+from openpyxl.worksheet.datavalidation import DataValidation
 from openpyxl.styles import Alignment, Border, Font, PatternFill, Side
 from openpyxl.utils import get_column_letter as L
 
@@ -20,8 +21,8 @@ A = json.loads((ROOT / "data" / "assumptions.json").read_text(encoding="utf-8"))
 D = {f.stem: pd.read_csv(f) for f in RAW.glob("*.csv")}
 
 FN = "맑은 고딕"
-NAVY, GRID, HEAD, ACT, EST, KEY = "17365D", "D9DEE5", "E8EDF3", "E3E3E3", "FFF2CC", "FFFF99"
-BLUE, GREEN, BLACK = "0000FF", "007A33", "1A1A1A"
+ACCENT, INK, WARM, GRID, HEAD, ACT, EST, KEY = "713743", "292929", "8F8A84", "D9D5D1", "F3F1EE", "E4E0DB", "FFF2CC", "FFFF99"
+BLUE, GREEN, BLACK = "0000FF", "007A33", INK
 N0, N1, N2 = '#,##0;(#,##0);"-"', '#,##0.0;(#,##0.0);"-"', '#,##0.00;(#,##0.00);"-"'
 P1, P2, X1, DT = '0.0%;(0.0%);"-"', '0.00%;(0.00%);"-"', '0.0"배"', "yyyy-mm-dd"
 thin = Side(style="thin", color=GRID)
@@ -29,7 +30,7 @@ wb = Workbook()
 wb.remove(wb.active)
 
 
-def sheet(name, title, sub, widths, tab=NAVY):
+def sheet(name, title, sub, widths, tab=ACCENT):
     ws = wb.create_sheet(name)
     ws.sheet_view.showGridLines = False
     ws.sheet_properties.tabColor = tab
@@ -37,7 +38,7 @@ def sheet(name, title, sub, widths, tab=NAVY):
     for i, w in enumerate(widths, 2):
         ws.column_dimensions[L(i)].width = w
     ws["B1"] = title
-    ws["B1"].font = Font(name=FN, size=14, bold=True, color=NAVY)
+    ws["B1"].font = Font(name=FN, size=14, bold=True, color=ACCENT)
     ws["B2"] = sub
     ws["B2"].font = Font(name=FN, size=9, color="666666")
     ws.row_dimensions[1].height = 24
@@ -58,22 +59,22 @@ def put(ws, ref, v, fmt=None, kind=None, bold=False, fill=None, align=None, wrap
     if fill:
         c.fill = PatternFill("solid", fgColor=fill)
     c.alignment = Alignment(horizontal=align or ("right" if fmt else "left"), vertical="center", wrap_text=wrap)
-    c.border = Border(bottom=thin, left=Side(style="medium", color=NAVY) if left else None)
+    c.border = Border(bottom=thin, left=Side(style="medium", color=WARM) if left else None)
     return c
 
 
 def head(ws, row, labels, start=2, fills=None):
     for i, x in enumerate(labels):
         c = ws.cell(row, start + i, x)
-        c.font = Font(name=FN, size=10, bold=True, color=NAVY)
+        c.font = Font(name=FN, size=10, bold=True, color=INK)
         c.fill = PatternFill("solid", fgColor=(fills[i] if fills else HEAD))
         c.alignment = Alignment(horizontal="left" if i == 0 and start == 2 else "center", vertical="center", wrap_text=True)
-        c.border = Border(top=Side(style="medium", color=NAVY), bottom=Side(style="thin", color=NAVY))
+        c.border = Border(top=Side(style="medium", color=ACCENT), bottom=Side(style="thin", color=WARM))
 
 
 def section(ws, row, text):
     c = ws.cell(row, 2, text)
-    c.font = Font(name=FN, size=11, bold=True, color=NAVY)
+    c.font = Font(name=FN, size=11, bold=True, color=INK)
     ws.row_dimensions[row].height = 21
 
 
@@ -84,28 +85,28 @@ def note(ws, ref, text):
 
 
 SUM = sheet("Summary", "비츠로셀 (082920 KQ) 재무모델", "작성 임민하 | 단위 억원, 별도 표기 제외", [32, 12, 12, 12, 12, 12, 12, 12, 12, 12])
-CS = sheet("Cases", "시나리오와 민감도", "행마다 조건을 바꾼 결과를 모델 전체로 다시 계산. 파란 글씨를 바꾸면 모든 시트가 갱신되며, 마지막 행은 사용자 지정용", [36, 9, 11, 11, 11, 11, 10, 12, 11, 12, 11, 12, 12, 12])
+CS = sheet("Cases", "시나리오와 민감도", "행마다 조건을 바꾼 결과를 모델 전체로 다시 계산. 파란 글씨를 바꾸면 모든 시트가 갱신되며, 마지막 행은 사용자 지정용", [38, 9, 11, 11, 11, 11, 10, 12, 11, 12, 11, 12, 12, 12, 13, 13])
 AS = sheet("Assumptions", "주요 가정", "모든 가정은 이 시트의 셀 하나에서 관리. 노란 배경은 가치 영향이 큰 가정", [34, 9, 13, 20, 70, 3] + [2] + [9] * 15)
-RV = sheet("Revenue", "매출 추정", "제품별 고정환율 매출에 환율을 곱해 원화 매출 계산. 기본 케이스는 H~O열, 약세 Q~X열, 강세 Z~AG열, 민감도는 접힌 열", [34, 9, 46, 10, 10, 2], "2E75B6")
-CO = sheet("Costs", "비용과 이익 추정", "비용의 성격별 공시를 출발점으로 재료비, 변동비, 인건비, 고정성 경비를 따로 추정", [34, 9, 46, 10, 10, 2], "2E75B6")
-CX = sheet("CAPEX_DA", "CAPEX와 상각비 추정", "기존 자산은 분류별 잔액 소진, 신규 자산은 내용연수 정액법 (취득 연도 반기 상각)", [34, 9, 46, 10, 10, 2], "2E75B6")
-NW = sheet("NWC", "운전자본 추정", "계정별 회전일로 연말 잔액 추정", [34, 9, 46, 10, 10, 2], "2E75B6")
-DC = sheet("DCF", "DCF와 주주가치", "평가기준일부터 날짜 기준으로 할인. 9월 말 순금융자산은 평가기준일까지 이월", [34, 9, 46, 10, 10, 2], "2E75B6")
-NB = sheet("NewBiz", "신사업 투자 검토", "투자를 실행한 경우와 하지 않은 경우의 차이로 손익분기 매출 계산. 이미 집행한 금액은 두 경우 모두 제외", [44, 13, 13, 13, 13, 13, 13, 13, 50], "2E75B6")
-WA = sheet("WACC", "할인율", "계산은 반올림 전 값, 표시만 반올림", [36, 13, 13, 13, 13, 13, 13, 50], "2E75B6")
-CP = sheet("Comps", "상대가치와 거래사례", "비교기업 주가는 12월 18~22일로 통일. 재무정보는 각 사 최근 12개월", [30, 11, 26, 12, 11, 12, 11, 12, 12, 12, 11, 11, 11, 11, 11, 11, 11], "2E75B6")
-ES = sheet("Estimates", "외부 전망과 비교", "회사 가이던스, 증권사 추정, 이 모델의 차이를 사업, 환율, 비용으로 분해", [38, 13, 13, 13, 13, 13, 13, 56], "2E75B6")
-BY = sheet("Base_Year", "추정 출발점", "2026년 1~9월 공시 수치에서 환노출, Innova, 원가 구조, 회전일을 계산", [46, 14, 14, 14, 14, 14, 60], "7F7F7F")
-HI = sheet("Hist", "과거 재무", "Raw_Data를 억원으로 환산", [36, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 30], "7F7F7F")
-RD = sheet("Raw_Data", "원자료", "공시와 시장 데이터를 원래 단위 그대로 입력. 환산은 Hist와 Base_Year에서만 수행", [26, 40, 18, 18, 18, 18, 18, 18, 18, 18, 18, 14, 14, 14, 14, 14, 14, 14, 14, 14, 12], "7F7F7F")
-SR = sheet("Sources", "출처", "번호는 다른 시트와 보고서의 출처 표기와 같음", [8, 28, 46, 14, 18, 62, 60], "7F7F7F")
-CL = sheet("Change_Log", "이전 버전과의 차이", "2026년 12월 23일 1차 모델 21,155원에서 이번 모델까지. 값은 두 모델을 단계별로 다시 계산한 기록 (src/bridge.py)", [46, 14, 14, 70], "7F7F7F")
-CK = sheet("Checks", "검증", "차이가 허용 범위 안이면 통과", [60, 16, 16, 14, 10, 50], "C00000")
+RV = sheet("Revenue", "매출 추정", "제품별 고정환율 매출에 환율을 곱해 원화 매출 계산. 기본 케이스는 H~O열, 약세 Q~X열, 강세 Z~AG열, 민감도는 접힌 열", [34, 9, 46, 10, 10, 2], WARM)
+CO = sheet("Costs", "비용과 이익 추정", "비용의 성격별 공시를 출발점으로 재료비, 변동비, 인건비, 고정성 경비를 따로 추정", [34, 9, 46, 10, 10, 2], WARM)
+CX = sheet("CAPEX_DA", "CAPEX와 상각비 추정", "기존 자산은 분류별 잔액 소진, 신규 자산은 내용연수 정액법 (취득 연도 반기 상각)", [34, 9, 46, 10, 10, 2], WARM)
+NW = sheet("NWC", "운전자본 추정", "계정별 회전일로 연말 잔액 추정", [34, 9, 46, 10, 10, 2], WARM)
+DC = sheet("DCF", "DCF와 주주가치", "평가기준일부터 날짜 기준으로 할인. 9월 말 순금융자산은 평가기준일까지 이월", [34, 9, 46, 10, 10, 2], WARM)
+NB = sheet("NewBiz", "신사업 투자 검토", "같은 평가기준일 재무상태에서 출발해 앞으로 바꿀 수 있는 현금흐름만 비교. 증분 NPV가 0이 되는 매출을 계산", [44, 13, 13, 13, 13, 13, 13, 13, 50], WARM)
+WA = sheet("WACC", "할인율", "계산은 반올림 전 값, 표시만 반올림", [36, 13, 13, 13, 13, 13, 13, 50], WARM)
+CP = sheet("Comps", "상대가치와 거래사례", "비교기업 주가는 12월 18~22일로 통일. 재무정보는 각 사 최근 12개월", [30, 11, 26, 12, 11, 12, 11, 12, 12, 12, 11, 11, 11, 11, 11, 11, 11], WARM)
+ES = sheet("Estimates", "외부 전망과 비교", "회사 가이던스, 증권사 추정과 이 모델의 차이. 확인된 수치와 작성자 계산을 구분", [38, 13, 13, 13, 13, 13, 13, 56], WARM)
+BY = sheet("Base_Year", "추정 출발점", "2026년 1~9월 공시 수치에서 환노출, Innova, 원가 구조, 회전일을 계산", [46, 14, 14, 14, 14, 14, 60], "C9C4BE")
+HI = sheet("Hist", "과거 재무", "Raw_Data를 억원으로 환산", [36, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 30], "C9C4BE")
+RD = sheet("Raw_Data", "원자료", "공시와 시장 데이터를 원래 단위 그대로 입력. 환산은 Hist와 Base_Year에서만 수행", [26, 40, 18, 18, 18, 18, 18, 18, 18, 18, 18, 14, 14, 14, 14, 14, 14, 14, 14, 14, 12], "C9C4BE")
+SR = sheet("Sources", "출처", "번호는 다른 시트와 보고서의 출처 표기와 같음", [8, 28, 46, 14, 18, 62, 60], "C9C4BE")
+CL = sheet("Change_Log", "이전 버전과의 차이", "1차 모델에서 이번 모델까지. 값은 각 버전의 모델을 단계별로 다시 계산한 기록 (src/bridge.py)", [46, 14, 14, 70], "C9C4BE")
+CK = sheet("Checks", "검증", "차이가 허용 범위 안이면 통과", [60, 16, 16, 14, 10, 50], INK)
 
 # ------------------------------------------------------------------ Raw_Data
 RAWREF = {}
 TITLES = dict(dart_3q26="연결 손익과 주석 (원)", balance_3q26="연결 재무상태표와 주석 (원)", cost_nature="비용의 성격별 분류 (천원)", ppe="유형자산 변동, 2026년 1~9월 (천원)", facts="그 밖의 공시 수치 (원래 단위)",
-              product_sales="제품별 매출 (백만원)", quarterly="분기 손익 (백만원), 평균 환율", annual="연간 재무 (백만원)", fx="환율 (원)", external="그 밖의 외부 수치", brokers="외부 전망 (억원, 원)", ibk_segments="IBK투자증권 사업별 매출 추정 (억원)", peers="비교기업 (현지통화 백만)")
+              product_sales="제품별 매출 (백만원)", quarterly="분기 손익 (백만원), 평균 환율", annual="연간 재무 (백만원)", fx="환율 (원)", external="그 밖의 외부 수치", brokers="외부 전망 (억원, 원)", samsung="삼성증권 11월 13일 추정 (억원, 원)", ibk_segments="IBK투자증권 사업별 매출 추정 (억원)", peers="비교기업 (현지통화 백만)")
 section(RD, 4, "단위 환산 계수")
 for r, (k, v, t) in enumerate((("won", 1e8, "원 → 억원"), ("cheon", 1e5, "천원 → 억원"), ("mil", 100, "백만원 → 억원")), 5):
     put(RD, f"B{r}", t)
@@ -143,7 +144,7 @@ for i, r in enumerate(D["sources"].itertuples(index=False), 5):
     for j, v in enumerate(r):
         put(SR, f"{L(2 + j)}{i}", "" if pd.isna(v) else v, wrap=j in (2, 6), size=9)
     SR[f"G{i}"].hyperlink = r.url
-    SR[f"G{i}"].font = Font(name=FN, size=9, color="1F5FAE", underline="single")
+    SR[f"G{i}"].font = Font(name=FN, size=9, color=ACCENT, underline="single")
 SR.freeze_panes = "B5"
 
 # ------------------------------------------------------------------ Hist
@@ -159,7 +160,7 @@ for k, lab in (("revenue", "매출"), ("gross_profit", "매출총이익"), ("ope
     H[k] = r
     r += 1
 for k, lab, f in (("opm", "영업이익률", "={c}%d/{c}%d" % (H["operating_income"], H["revenue"])), ("gpm", "매출총이익률", "={c}%d/{c}%d" % (H["gross_profit"], H["revenue"])),
-                  ("cxr", "CAPEX / 매출", "={c}%d/{c}%d" % (H["capex"], H["revenue"])), ("fcf", "잉여현금흐름 (CFO - CAPEX)", "={c}%d-{c}%d" % (H["cfo"], H["capex"]))):
+                  ("cxr", "CAPEX / 매출", "={c}%d/{c}%d" % (H["capex"], H["revenue"])), ("fcf", "영업현금흐름 - CAPEX (추정의 FCFF와 정의가 다름)", "={c}%d-{c}%d" % (H["cfo"], H["capex"]))):
     put(HI, f"B{r}", lab)
     for j in range(5):
         put(HI, f"{L(3 + j)}{r}", f.format(c=L(3 + j)), N0 if k == "fcf" else P1)
@@ -323,14 +324,13 @@ for k, v in A["common"].items():
     AS.row_dimensions[r].height = 26 if len(v["why"]) > 52 else 16
     r += 1
 r += 1
-section(AS, r, "2. 연도별 가정 (시나리오별)")
+section(AS, r, "2. 연도별 가정 (시나리오별). 환율 포함 모든 칸이 해당 연도 계산에 연결됨")
 r += 1
 for i, (t, s) in enumerate((("기본", 9), ("약세", 14), ("강세", 19))):
     head(AS, r, [t + " " + y for y in A["years"]], start=s, fills=[EST] * 5)
 head(AS, r, ["항목", "단위", "", "구분", "근거"])
 r += 1
-fxr = A["case_scalar"]["fx"]
-for k, v in {**{"fx": fxr}, **A["yearly"]}.items():
+for k, v in A["yearly"].items():
     AY[k] = r
     put(AS, f"B{r}", v["label"], bold=k == "fx")
     put(AS, f"C{r}", v["unit"], align="center")
@@ -339,10 +339,17 @@ for k, v in {**{"fx": fxr}, **A["yearly"]}.items():
     AS.row_dimensions[r].height = 28
     for cse, s in (("base", 9), ("bear", 14), ("bull", 19)):
         for j in range(5):
-            x = v[cse] if k == "fx" else v[cse][j]
-            put(AS, f"{L(s + j)}{r}", x, FMT[v["unit"]], "input", fill=KEY if k == "fx" else None)
+            put(AS, f"{L(s + j)}{r}", v[cse][j], FMT[v["unit"]], "input", fill=KEY if k == "fx" else None)
     r += 1
 AS.freeze_panes = "C4"
+for k, lo, hi, msg in (("tg", 0, .035, "영구성장률은 0~3.5%"), ("ronic", .03, 1, "신규투자 수익률은 3~100%"), ("itron_p", 0, 1, "소송 반영 비율은 0~100%"), ("opcash", 0, .5, "필요현금은 매출의 0~50%"), ("tax", 0, .5, "세율은 0~50%"), ("exp_done", 0, 1220, "기집행액은 0~1,220억원"), ("val_date", dt.date(2026, 9, 30), dt.date(2026, 12, 31), "평가기준일은 2026년 9월 30일~12월 31일")):
+    q = lambda x: f"DATE({x.year},{x.month},{x.day})" if isinstance(x, dt.date) else str(x)
+    dv = DataValidation(type="date" if k == "val_date" else "decimal", operator="between", formula1=q(lo), formula2=q(hi), allow_blank=False, showErrorMessage=True, errorStyle="warning", errorTitle="입력 범위 확인", error=msg)
+    AS.add_data_validation(dv)
+    dv.add(CM[k].split("!")[1].replace("$", ""))
+dv = DataValidation(type="decimal", operator="between", formula1="500", formula2="3000", showErrorMessage=True, errorStyle="warning", errorTitle="입력 범위 확인", error="원달러 환율은 500~3,000원")
+AS.add_data_validation(dv)
+dv.add(f"I{AY['fx']}:W{AY['fx']}")
 
 # ------------------------------------------------------------------ Base_Year
 B = {}
@@ -419,7 +426,7 @@ put(BY, f"C{r}", f"=E{GT}/(D{GT}*(1+G{GT}*({loc(B['fx9'])}/{fxv('usd_9m25')}-1))
 note(BY, f"H{r}", "Innova 인수 효과와 환율 효과를 뺀 성장률")
 B["cc_all"] = f"Base_Year!$C${r}"
 r += 1
-for k, lab, f, fm, t in (("gd_org", "매출 증가 기여: 물량과 신제품 (별도, 고정환율)", f"=D{GT}*{loc(B['cc_all'])}/{h('i_revenue','G')}", P1, "2025년 1~9월 매출 대비"), ("gd_fx", "매출 증가 기여: 환율", f"=(E{GT}-D{GT}*(1+{loc(B['cc_all'])}))/{h('i_revenue','G')}", P1, "별도 매출 증가 중 환율분"), ("gd_inn", "매출 증가 기여: Innova와 해외법인", f"=({h('i_revenue')}-{h('i_revenue','G')}-(E{GT}-D{GT}))/{h('i_revenue','G')}", P1, "인수 효과. 연결 제거 반영"),
+for k, lab, f, fm, t in (("gd_org", "매출 증가 기여: 기존 사업 고정환율 성장 (판매량, 판가, 제품 구성 포함)", f"=D{GT}*{loc(B['cc_all'])}/{h('i_revenue','G')}", P1, "2025년 1~9월 연결 매출 대비. 판매량이 공시되지 않아 물량만 따로 구분할 수 없음"), ("gd_fx", "매출 증가 기여: 환율", f"=(E{GT}-D{GT}*(1+{loc(B['cc_all'])}))/{h('i_revenue','G')}", P1, "별도 매출 증가 중 환율분"), ("gd_inn", "매출 증가 기여: Innova와 해외법인", f"=({h('i_revenue')}-{h('i_revenue','G')}-(E{GT}-D{GT}))/{h('i_revenue','G')}", P1, "인수 효과. 연결 제거 반영"),
                          ("gm_goods", "상품 매출총이익률 (열전지 등 매입 상품)", f"=1-{h('n_goods')}/({fct('goods_sales_9m26')}/{RAWREF[('unit','cheon','v')]})", P1, "상품매출과 상품원가 (연결 주석 27, 29)"),
                          ("gm_prod", "제품 매출총이익률 (자체 생산과 용역)", f"=1-({h('i_cogs')}-{h('n_goods')})/({h('i_revenue')}-{fct('goods_sales_9m26')}/{RAWREF[('unit','cheon','v')]})", P1, "연결 매출과 매출원가에서 상품을 뺀 값")):
     put(BY, f"B{r}", lab)
@@ -531,22 +538,23 @@ for k, f in dict(umat=f"={B['umat']}", dso=f"=AVERAGE({B['dso25']},{B['dso26']})
 CASES = [("base", "기본", 1, {}), ("bear", "약세", 2, {}), ("bull", "강세", 3, {}), ("fx1240", "환율 1,240원", 1, dict(fx=1240)), ("fx1290", "환율 1,290원", 1, dict(fx=1290)), ("fx1390", "환율 1,390원", 1, dict(fx=1390)), ("fx1440", "환율 1,440원", 1, dict(fx=1440)),
          ("fx9m", "환율 2026년 1~9월 평균", 1, dict(fx="=" + B["fx9"])), ("g_dn", "기존 사업 성장률 2%p 하락", 1, dict(g=-.02)), ("g_up", "기존 사업 성장률 2%p 상승", 1, dict(g=.02)), ("m_dn", "기존 사업 이익률 2%p 하락", 1, dict(m=-.02)), ("m_up", "기존 사업 이익률 2%p 상승", 1, dict(m=.02)),
          ("nb0", "신사업 투자 후 매출 없음", 1, dict(nb=0)), ("nb3300", "신사업 2031E 매출 3,300억원 (회사 IR 목표)", 1, dict(nb=5)), ("noexp", "증설 미실행", 1, dict(ex=0)), ("um50", "재료비 달러 연동 50%", 1, dict(um=.5)), ("um90", "재료비 달러 연동 90%", 1, dict(um=.9)),
-         ("dio", "재고 회전일 20일 증가", 1, dict(dio=20)), ("user", "사용자 지정", 1, {})]
+         ("dio", "재고 회전일 20일 증가", 1, dict(dio=20)), ("done_max", "1~9월 취득액 전액이 증설분인 경우 (상한)", 1, dict(done="=" + h("i_capex"))), ("exp4_0", "4Q26 증설 집행 없음 (2027년 이후로 이연)", 1, dict(exp4=0)), ("user", "사용자 지정", 1, {})]
 CR = {k: 6 + i for i, (k, *_) in enumerate(CASES)}
-head(CS, 5, ["케이스", "시나리오", "환율", "성장률 조정", "이익률 조정", "신사업 배율", "증설 (1/0)", "재료비 달러 연동", "재고일 조정", "주당 가치 (원)", "기본 대비", "기준주가 대비", "2027E 매출", "2027E 영업이익"])
+head(CS, 5, ["케이스", "시나리오", "환율", "성장률 조정", "이익률 조정", "신사업 배율", "증설 (1/0)", "재료비 달러 연동", "재고일 조정", "주당 가치 (원)", "기본 대비", "기준주가 대비", "2027E 매출", "2027E 영업이익", "기집행 증설액", "4Q26 증설"])
 for i, (k, lab, sc, kw) in enumerate(CASES):
     r = 6 + i
     put(CS, f"B{r}", lab, bold=i < 3)
     put(CS, f"C{r}", sc, "0", "input", align="center")
-    fxd = f"=CHOOSE(C{r},Assumptions!$I${AY['fx']},Assumptions!$N${AY['fx']},Assumptions!$S${AY['fx']})"
-    put(CS, f"D{r}", kw.get("fx", fxd), N0, "input" if isinstance(kw.get("fx"), int) else None)
+    put(CS, f"D{r}", kw.get("fx", 0), '#,##0;;"연도별 가정"', None if isinstance(kw.get("fx"), str) else "input")
+    put(CS, f"P{r}", kw.get("done", "=" + CM["exp_done"]), N0, "input" if isinstance(kw.get("done"), int) else None)
+    put(CS, f"Q{r}", kw.get("exp4", "=" + CM["exp_4q26"]), N0, "input" if isinstance(kw.get("exp4"), int) else None)
     put(CS, f"E{r}", kw.get("g", 0), P1, "input")
     put(CS, f"F{r}", kw.get("m", 0), P1, "input")
     put(CS, f"G{r}", kw.get("nb", 1), '0.0', "input")
     put(CS, f"H{r}", kw.get("ex", 1), "0", "input", align="center")
     put(CS, f"I{r}", kw.get("um", "=" + CM["umat"]), P1, "input" if "um" in kw else None)
     put(CS, f"J{r}", kw.get("dio", 0), N0, "input")
-note(CS, "B4", "시나리오 1 기본, 2 약세, 3 강세. 성장률 조정은 신사업을 뺀 모든 제품에 적용")
+note(CS, "B4", "시나리오 1 기본, 2 약세, 3 강세. 환율 칸이 비어 있으면(0) Assumptions의 연도별 환율, 숫자를 넣으면 2027년 이후 모두 그 값. 성장률 조정은 신사업을 뺀 모든 제품에 적용")
 CS.freeze_panes = "C6"
 
 # ------------------------------------------------------------------ 케이스 블록 틀
@@ -573,7 +581,7 @@ def layout(ws, specs, first=6):
     for b, (k, lab, *_) in enumerate(CASES):
         s = W0 + b * WB
         c = ws.cell(4, s, f"=Cases!$B${CR[k]}")
-        c.font = Font(name=FN, size=11, bold=True, color=NAVY)
+        c.font = Font(name=FN, size=11, bold=True, color=ACCENT)
         head(ws, 5, LAB, start=s, fills=[ACT, EST, EST] + [EST] * 5)
         for j in range(WB):
             cd = ws.column_dimensions[L(s + j)]
@@ -604,16 +612,16 @@ AYX = lambda k, b, j: f"INDEX(Assumptions!$I${AY[k]}:$W${AY[k]},({X('Revenue','s
 GK = list(GR)
 glab = lambda g: GR[g][0]
 
-layout(RV, ["케이스 조건", ("sc", "시나리오", "", "Cases 시트에서 연결"), ("p_fx", "환율 (2027년 이후)", "원", "Cases"), ("p_g", "성장률 조정", "%p", "Cases"), ("p_m", "이익률 조정", "%p", "Cases"), ("p_nb", "신사업 배율", "배", "Cases"), ("p_ex", "증설 실행 여부", "", "Cases"), ("p_um", "재료비 달러 연동", "%", "Cases"), ("p_dio", "재고 회전일 조정", "일", "Cases"),
-            None, "환율", ("usd", "원달러 평균", "원", "1~9월 실적, 4Q26은 12월 21일까지 평균 (M3, M4)"), ("cad", "원캐나다달러 평균", "원", "2027년 이후 미국달러와 같은 비율로 변동"),
+layout(RV, ["케이스 조건", ("sc", "시나리오", "", "Cases 시트에서 연결"), ("p_fx", "환율 고정값 (0이면 연도별 가정)", "원", "Cases"), ("p_g", "성장률 조정", "%p", "Cases"), ("p_m", "이익률 조정", "%p", "Cases"), ("p_nb", "신사업 배율", "배", "Cases"), ("p_ex", "증설 실행 여부", "", "Cases"), ("p_um", "재료비 달러 연동", "%", "Cases"), ("p_dio", "재고 회전일 조정", "일", "Cases"), ("p_done", "기집행 증설액 (1~9월)", "억원", "Cases"), ("p_e4", "4Q26 증설 CAPEX", "억원", "Cases"),
+            None, "환율", ("usd", "원달러 평균", "원", "1~9월 실적, 4Q26은 12월 21일까지 평균 (M3, M4). 2027년 이후 Assumptions의 연도별 환율"), ("cad", "원캐나다달러 평균", "원", "2027년 이후 미국달러와 같은 비율로 변동"),
             None, "성장률 (고정환율, 전년 대비)"] + [("g_" + g, glab(g), "%", "4Q26은 전년 동기 대비" if g == "bobbin" else "") for g in GK] + [("g_inn", "Innova (캐나다달러)", "%", "4Q26은 1~9월 분기 평균 대비")]
-       + [None, "고정환율 매출 (2026년 1~9월 평균 환율)"] + [("v_" + g, glab(g), "억원", "") for g in GK] + [("v_x", "열전지 제외 합계 (물량 지수)", "억원", "비용 추정의 물량 기준"), ("v_t", "합계", "억원", "")]
+       + [None, "고정환율 매출 (2026년 1~9월 평균 환율)"] + [("v_" + g, glab(g), "억원", "") for g in GK] + [("v_x", "열전지 제외 합계 (물량 대용 지수)", "억원", "비용 추정의 기준. 판매량이 공시되지 않아 고정환율 매출을 대신 사용"), ("v_t", "합계", "억원", "")]
        + [None, "원화 매출"] + [("r_" + g, glab(g), "억원", "고정환율 매출 × (1 + 달러 비중 × 환율 변화율)" if g == "bobbin" else "") for g in GK]
        + [("innc", "Innova 매출 (백만 캐나다달러)", "", "기능통화 기준 성장"), ("inn", "Innova 매출 (원화 환산)", "억원", "캐나다달러 매출 × 평균환율"), ("elim", "연결 제거", "억원", "Innova 매출 대비 일정 비율"), ("nb", "신사업 (드론용 전지, 커패시터)", "억원", "시나리오별 가정 × 배율"), ("rev", "매출 합계", "억원", "", 1), ("yoy", "증가율", "%", ""), ("ccy", "환율 효과를 뺀 증가율 (신사업 포함)", "%", "전년 환율을 유지한 경우")])
-PCOL = dict(sc="C", p_fx="D", p_g="E", p_m="F", p_nb="G", p_ex="H", p_um="I", p_dio="J")
+PCOL = dict(sc="C", p_fx="D", p_g="E", p_m="F", p_nb="G", p_ex="H", p_um="I", p_dio="J", p_done="P", p_e4="Q")
 for k, c in PCOL.items():
-    fill(RV, k, lambda b, j, c=c: f"=Cases!${c}${6 + b}", dict(p_fx=N0, p_g=P1, p_m=P1, p_nb="0.0", p_um=P1, p_dio=N0).get(k, "0"), [0])
-fill(RV, "usd", lambda b, j: "=" + (B["fx9"] if j == 0 else fxv("usd_4q26") if j == 1 else f"({X('Revenue','usd',b,0,'Revenue')}*3+{X('Revenue','usd',b,1,'Revenue')})/4" if j == 2 else X("Revenue", "p_fx", b, 0, "Revenue", True)), N1)
+    fill(RV, k, lambda b, j, c=c: f"=Cases!${c}${6 + b}", dict(p_fx='#,##0;;"연도별"', p_done=N0, p_e4=N0, p_g=P1, p_m=P1, p_nb="0.0", p_um=P1, p_dio=N0).get(k, "0"), [0])
+fill(RV, "usd", lambda b, j: "=" + (B["fx9"] if j == 0 else fxv("usd_4q26") if j == 1 else f"({X('Revenue','usd',b,0,'Revenue')}*3+{X('Revenue','usd',b,1,'Revenue')})/4" if j == 2 else f"IF({X('Revenue','p_fx',b,0,'Revenue',True)}>0,{X('Revenue','p_fx',b,0,'Revenue',True)},{AYX('fx', b, j).replace('Revenue!', '')})"), N1)
 fill(RV, "cad", lambda b, j: "=" + (B["cad9"] if j == 0 else fxv("cad_4q26") if j == 1 else f"({X('Revenue','cad',b,0,'Revenue')}*3+{X('Revenue','cad',b,1,'Revenue')})/4" if j == 2 else f"{X('Revenue','usd',b,j,'Revenue')}*{B['cad_x']}"), N1)
 R_ = lambda k, b, j: X("Revenue", k, b, j, "Revenue")
 for g in GK:
@@ -642,13 +650,13 @@ for c, yr, hc in (("E", "fy2024", "F"), ("F", "fy2025", "G")):
     put(RV, f"{c}{SPEC['Revenue']['elim']}", f"={c}{SPEC['Revenue']['rev']}-({s})", N1)
 note(RV, f"D{SPEC['Revenue']['elim']}", "2024~2025년은 해외법인 순기여액 (매출 합계 - 별도 매출)")
 
-layout(CO, ["물량과 환율", ("q", "물량 증가율 (열전지 제외, 고정환율)", "%", "Revenue의 물량 지수. 4Q26은 1~9월 분기 평균 대비"), ("fxc", "원가 적용 환율", "원", "재고 회전을 감안해 한 분기 늦게 반영"),
+layout(CO, ["물량과 환율", ("q", "물량 대용 지수 증가율 (열전지 제외)", "%", "Revenue의 고정환율 매출. 4Q26은 1~9월 분기 평균 대비"), ("fxc", "원가 적용 환율", "원", "재고 회전을 감안해 한 분기 늦게 반영"),
             None, "기존 사업 비용 (Innova와 신사업 제외)", ("mat", "재료비", "억원", "물량 × (1 + 달러 연동 비율 × 환율 변화율)"), ("thc", "열전지 매입원가", "억원", "열전지 매출 × 상품 원가율 87%"), ("lab", "인건비", "억원", "임금 상승률, 인원은 물량의 0.4배 증가. 4Q26은 계절 인건비 포함"),
             ("var", "외주비와 전력비", "억원", "물량 비례"), ("ex", "수출제비용", "억원", "원화 매출 비례"), ("fix", "고정성 경비", "억원", "물가 2%, 물량의 절반 연동"), ("sev", "일회성 퇴직금", "억원", "2Q26"),
             None, "상각 전 이익", ("arev", "기존 사업 매출", "억원", "제품 매출 합계 + 연결 제거"), ("adj", "이익률 조정", "%p", "시나리오 조정 + 케이스 조정"), ("ae", "기존 사업", "억원", ""), ("aem", "기존 사업 이익률 (상각 전)", "%", ""), ("ie", "Innova", "억원", "매출 × 상각 전 이익률"), ("ne", "신사업", "억원", "매출 × 이익률 + 초기 가동비용"), ("ebitda", "EBITDA", "억원", "", 1), ("em", "EBITDA 이익률", "%", ""),
             None, "영업이익", ("dep", "감가상각비", "억원", "CAPEX_DA 시트"), ("ppa", "인수 무형자산 상각비", "억원", "CAPEX_DA 시트. 2030년 9월 종료"), ("oam", "그 밖의 무형자산상각비", "억원", ""), ("ebit", "영업이익", "억원", "", 1), ("opm", "영업이익률", "%", ""),
             None, "손익계산서 형식", ("rev", "매출", "억원", ""), ("cogs", "매출원가", "억원", "매출 - 영업이익 - 판관비"), ("sga", "판매비와관리비", "억원", "인건비, 경비, 상각비를 공시 비중으로 배분"), ("cr", "매출원가율", "%", ""), ("sr", "판관비율", "%", ""),
-            ("fi", "금융수익", "억원", "기초 순금융자산 × 3.0%. 2026년은 1~9월 실제 영업외손익 포함"), ("pt", "세전이익", "억원", ""), ("tx", "법인세", "억원", ""), ("ni", "순이익", "억원", "", 1), ("eps", "EPS", "원", "추정은 현재 유통주식 수, 실적은 공시 가중평균 기준"), ("roe", "ROE", "%", "기초와 기말 자본 평균"), ("eq", "자본총계", "억원", "전기 자본 + 순이익 - 배당"), ("dps", "주당 배당금", "원", "순이익 25%. 다음 해 4월 지급")])
+            ("fi", "금융수익", "억원", "기초 순금융자산 × 3.0%. 2026년은 1~9월 실제 영업외손익 포함"), ("pt", "세전이익", "억원", ""), ("tx", "법인세", "억원", ""), ("ni", "순이익", "억원", "", 1), ("eps", "EPS", "원", "실적은 공시 기본 EPS(가중평균 주식수), 추정은 자기주식 차감 주식수 기준"), ("epsr", "EPS, 현재 주식수로 환산", "원", "순이익 ÷ (발행주식 - 자기주식). 공시 EPS와 다른 비교용 수치"), ("roe", "ROE", "%", "기초와 기말 자본 평균"), ("eq", "자본총계", "억원", "전기 자본 + 순이익 - 배당"), ("dps", "주당 배당금", "원", "순이익 25%. 다음 해 4월 지급")])
 C_ = lambda k, b, j: X("Costs", k, b, j, "Costs")
 REV = lambda k, b, j: X("Revenue", k, b, j)
 F1 = [1] + list(range(3, 8))
@@ -677,11 +685,18 @@ fill(CO, "ne", lambda b, j: f"={REV('nb', b, j)}*{AYX('new_margin', b, j)}+{AYX(
 fill(CO, "ebitda", lambda b, j: f"={C_('ae', b, j)}+{C_('ie', b, j)}+{C_('ne', b, j)}", N0, bold=True)
 fill(CO, "em", lambda b, j: f"={C_('ebitda', b, j)}/{C_('rev', b, j)}", P1)
 
-layout(CX, ["유지보수 CAPEX", ("mr", "유지보수 CAPEX / 매출", "%", "2021~2025년 평균 (신사업 매출 제외)"), ("maint", "유지보수 CAPEX", "억원", "1~9월은 유형자산 취득액 전체"), ("rou", "리스 갱신 (사용권자산)", "억원", "사용권자산 상각비와 같은 금액"), ("icap", "무형자산 취득", "억원", "그 밖의 무형자산상각비와 같은 금액"),
-            None, "증설 CAPEX (회사 계획 1,220억원)", ("exp", "증설 CAPEX", "억원", "4Q26부터 2031년까지 잔여 계획 전액"), ("cum", "누적 집행 (기집행 포함)", "억원", "계획 총액과 대사"), ("tot", "CAPEX 합계", "억원", "", 1),
+layout(CX, ["유지보수 CAPEX", ("mr", "유지보수 CAPEX / 매출", "%", "2021~2025년 평균 (신사업 매출 제외)"), ("maint", "유지보수 CAPEX", "억원", "1~9월은 유형자산 취득액에서 기집행 증설액을 뺀 값"), ("rou", "리스 갱신 (사용권자산)", "억원", "사용권자산 상각비와 같은 금액"), ("icap", "무형자산 취득", "억원", "그 밖의 무형자산상각비와 같은 금액"),
+            None, "증설 CAPEX (계획 총액 = 기집행 + 4Q26 + 잔여)", ("left", "2027년 이후 잔여 투자액", "억원", "계획 총액 - 기집행액 - 4Q26"), ("exp", "증설 CAPEX", "억원", "1~9월은 기집행액. 4Q26 중 평가기준일 이전분은 미실행 케이스에도 남음(매몰원가)"), ("cum", "누적 집행", "억원", "실행 케이스는 2031년에 계획 총액과 같음"), ("tot", "CAPEX 합계", "억원", "", 1),
             None, "기존 자산 감가상각비 (분류별 잔액 소진)"] + [("d_" + rec.key, rec.item, "억원", f"내용연수 {int(rec.life)}년, 9월 말 잔액까지만 상각") for rec in D["ppe"].itertuples(index=False) if rec.key not in ("land", "rou", "cip")]
-       + [("dx", "기존 자산 소계", "억원", ""), None, "신규 자산 감가상각비", ("dm", "유지보수 자산", "억원", "내용연수 8년. 9월 말 건설중인자산 50억원 포함"), ("de", "증설 자산", "억원", "내용연수 10년"), ("drou", "사용권자산", "억원", ""), ("dep", "감가상각비 합계", "억원", "", 1), ("ppa", "인수 무형자산 상각비", "억원", "9월 말 잔액을 48개월로 정액 상각"), ("oam", "그 밖의 무형자산상각비", "억원", ""), ("da", "상각비 합계", "억원", "", 1),
+       + [("dx", "기존 자산 소계", "억원", ""), None, "신규 자산 감가상각비", ("dm", "유지보수 자산", "억원", "내용연수 8년. 9월 말 건설중인자산 50억원 포함"), ("de", "증설 자산", "억원", "내용연수 10년. 4Q26 이후 투자분. 미실행 케이스는 2027년부터 0"), ("drou", "사용권자산", "억원", ""), ("dep", "감가상각비 합계", "억원", "", 1), ("ppa", "인수 무형자산 상각비", "억원", "9월 말 잔액을 48개월로 정액 상각"), ("oam", "그 밖의 무형자산상각비", "억원", ""), ("da", "상각비 합계", "억원", "", 1),
           None, "유형자산과 투하자본", ("ppe", "유형자산 순액 (기말)", "억원", "전기 + CAPEX - 감가상각비"), ("ic", "투하자본", "억원", "유형자산 + 순운전자본 + 영업권과 무형자산"), ("roic", "ROIC (세후 영업이익 / 평균 투하자본)", "%", "영구구간 투자수익률 20%와 비교")])
+# DCF의 할인 대상 비율을 CAPEX_DA에서 쓰므로 행 배치를 먼저 정한다
+layout(DC, ["기준일", ("vd", "평가기준일", "", "주가 기준일과 같음"), ("bd", "재무정보 기준일", "", "최근 공시 재무상태표"), ("d1", "평가기준일까지 지난 일수", "일", "이 기간의 현금흐름은 순금융자산에 이월"), ("d2", "연말까지 남은 일수", "일", "이 기간의 현금흐름만 할인 대상"), ("sh", "4Q26 현금흐름 중 할인 대상 비율", "%", ""),
+            None, "잉여현금흐름", ("ebit", "영업이익", "억원", "Costs"), ("tax", "세금", "억원", "영업이익 × 23%"), ("da", "상각비", "억원", "CAPEX_DA"), ("cx", "CAPEX", "억원", "CAPEX_DA"), ("dn", "순운전자본 증가", "억원", "NWC"), ("fcff", "잉여현금흐름 (FCFF)", "억원", "4Q26은 분기 전체. 과거의 영업현금흐름 - CAPEX와 정의가 다름", 1),
+            None, "할인 (기중 현금흐름)", ("before", "평가기준일 이전분 (순금융자산으로 이월)", "억원", "증설을 뺀 FCFF와 4Q26 증설액을 각각 지난 일수 비율로 나눔. 실행과 미실행이 같음"), ("cf", "평가기준일 이후 할인 대상 FCFF", "억원", "FCFF - 이월분"), ("n", "할인기간", "년", "평가기준일부터 현금흐름 발생 구간의 중간까지 (mid-year convention)"), ("df", "할인계수", "", "WACC 반올림 없음"), ("pv", "현재가치", "억원", ""),
+            None, "영구가치", ("tn", "2032년 세후 영업이익", "억원", "2031년 × (1 + 영구성장률)"), ("rr", "재투자율", "%", "영구성장률 ÷ 신규투자 수익률"), ("tv", "영구가치 (2031년 중간 시점)", "억원", "2032년 현금흐름 ÷ (WACC - 성장률). 첫 현금흐름이 2032년 중간에 생기므로 1년 앞인 2031년 중간의 가치"), ("ptv", "영구가치의 현재가치", "억원", "산정시점이 같은 2031년 할인계수 적용. 연말 기준으로 할인한 결과는 Cases의 민감도 참고"),
+            None, "주주가치", ("spv", "추정기간 현재가치", "억원", ""), ("ev", "영업가치", "억원", "", 1), ("fin", "금융자산, 9월 말", "억원", "현금, 단기 및 장기 금융상품. 사용제한예금 1.6억원 제외"), ("roll", "평가기준일까지 현금흐름 이월", "억원", "위의 이월분 + 세후 금융수익"), ("rev", "달러 금융자산 환율 변동", "억원", "2025년 말 달러 현금과 금융상품 4,821만 달러 × 9월 말 이후 환율 변화"), ("ls", "리스부채", "억원", "연결 재무상태표"), ("pn", "순확정급여부채 (세후)", "억원", "연결 재무상태표"), ("lt", "소송 우발부채 (세후)", "억원", "기본은 0. 민감도에 전액 표시"), ("oc", "영업 필요현금", "억원", "기본은 0. 민감도에 표시"), ("eq", "주주가치", "억원", "", 1), ("ns", "자기주식 차감 주식수", "만주", "발행 45,139,477주 - 자기주식 191,318주. 최대주주 지분을 빼는 유동주식(free float)과 다른 개념. 희석증권 없음"), ("ps", "주당 가치", "원", "", 1), ("nf", "순금융자산", "억원", "금융자산 + 이월 + 환율 - 리스 - 퇴직급여"),
+            None, "점검", ("tvs", "영구가치 비중", "%", "영업가치 대비"), ("tvm", "영구가치 / 2031E EBITDA", "배", ""), ("bal", "순금융자산 추이 (기말)", "억원", "배당 25% 반영")])
 K_ = lambda k, b, j: X("CAPEX_DA", k, b, j, "CAPEX_DA")
 pp = lambda k, c: raw("ppe", k, c, "cheon")
 
@@ -692,10 +707,14 @@ def capx(k, f, fmt=N1, bold=False):
 
 rouA = f"-{raw('ppe','rou','depreciation')}/{ck}/0.75"
 fill(CX, "mr", lambda b, j: f"={CM['maint']}" if j in F1 else None, P2)
-capx("maint", lambda b, j: f"={h('i_capex')}" if j == 0 else f"={K_('mr', b, j)}*({REV('rev', b, j)}-{REV('nb', b, j)})")
+capx("maint", lambda b, j: f"={h('i_capex')}-{K_('exp', b, 0)}" if j == 0 else f"={K_('mr', b, j)}*({REV('rev', b, j)}-{REV('nb', b, j)})")
 capx("rou", lambda b, j: f"=-{pp('rou','depreciation')}" if j == 0 else f"={rouA}" + ("/4" if j == 1 else ""))
 capx("icap", lambda b, j: f"={B['oth_am9']}" if j == 0 else f"={B['oth_am9']}/3" if j == 1 else f"={B['oth_am9']}/0.75")
-capx("exp", lambda b, j: f"={CM['exp_done']}" if j == 0 else f"={CM['exp_4q26']}*{X('Revenue','p_ex',b,0,abs_=True)}" if j == 1 else f"={AYX('exp_capex', b, j)}*{X('Revenue','p_ex',b,0,abs_=True)}")
+P_ = lambda k, b: X("Revenue", k, b, 0, abs_=True)
+SH_ = lambda b: X("DCF", "sh", b, 0, abs_=True)
+fill(CX, "left", lambda b, j: f"=MAX(0,{CM['exp_plan']}-{P_('p_done', b)}-{P_('p_e4', b)})", N0, [0])
+xsum = lambda b: f"SUM(INDEX(Assumptions!$I${AY['exp_capex']}:$W${AY['exp_capex']},({P_('sc', b)}-1)*5+1):INDEX(Assumptions!$I${AY['exp_capex']}:$W${AY['exp_capex']},({P_('sc', b)}-1)*5+5))"
+capx("exp", lambda b, j: f"={P_('p_done', b)}" if j == 0 else f"={P_('p_e4', b)}*(1-{SH_(b)}+{SH_(b)}*{P_('p_ex', b)})" if j == 1 else f"={AYX('exp_capex', b, j)}/{xsum(b)}*{X('CAPEX_DA','left',b,0,'CAPEX_DA',True)}*{P_('p_ex', b)}")
 fill(CX, "cum", lambda b, j: f"={K_('exp', b, 0)}" if j == 0 else f"={K_('cum', b, 0)}+{K_('exp', b, 1)}" if j in (1, 2) else f"={K_('cum', b, j-1)}+{K_('exp', b, j)}", N0)
 capx("tot", lambda b, j: f"={K_('maint', b, j)}+{K_('rou', b, j)}+{K_('icap', b, j)}+{K_('exp', b, j)}", N0, True)
 DK = [rec.key for rec in D["ppe"].itertuples(index=False) if rec.key not in ("land", "rou", "cip")]
@@ -705,7 +724,7 @@ for k in DK:
 capx("dx", lambda b, j: f"=SUM({K_('d_' + DK[0], b, j)}:{K_('d_' + DK[-1], b, j)})")
 prior = lambda k, b, j: f"{K_(k, b, 1)}" + (f"+SUM({K_(k, b, 3)}:{K_(k, b, j-1)})" if j > 3 else "")
 capx("dm", lambda b, j: 0 if j == 0 else f"=({pp('cip','close')}+{K_('maint', b, 1)}/2)/{CM['life_m']}/4" if j == 1 else f"=({pp('cip','close')}+{prior('maint', b, j)}+{K_('maint', b, j)}/2)/{CM['life_m']}")
-capx("de", lambda b, j: 0 if j == 0 else f"={K_('exp', b, 1)}/2/{CM['life_e']}/4" if j == 1 else f"=({prior('exp', b, j)}+{K_('exp', b, j)}/2)/{CM['life_e']}")
+capx("de", lambda b, j: 0 if j == 0 else f"={P_('p_e4', b)}/2/{CM['life_e']}/4" if j == 1 else f"=({prior('exp', b, j)}+{K_('exp', b, j)}/2)/{CM['life_e']}*{P_('p_ex', b)}")
 capx("drou", lambda b, j: f"={K_('rou', b, j)}")
 capx("dep", lambda b, j: f"={K_('dx', b, j)}+{K_('dm', b, j)}+{K_('de', b, j)}+{K_('drou', b, j)}", N0, True)
 capx("ppa", lambda b, j: f"={B['ppa9']}" if j == 0 else f"={B['ppa_left']}*" + {1: "3/48", 7: "0", 6: "9/48"}.get(j, "12/48"))
@@ -784,12 +803,6 @@ for i, (lab, b_, d_, w_, why) in enumerate(alts, 24):
     put(WA, f"I{i}", why, size=9, wrap=True)
 
 # ------------------------------------------------------------------ DCF
-layout(DC, ["기준일", ("vd", "평가기준일", "", "주가 기준일과 같음"), ("bd", "재무정보 기준일", "", "최근 공시 재무상태표"), ("d1", "평가기준일까지 지난 일수", "일", "이 기간의 현금흐름은 순금융자산에 이월"), ("d2", "연말까지 남은 일수", "일", "이 기간의 현금흐름만 할인 대상"), ("sh", "4Q26 현금흐름 중 할인 대상 비율", "%", ""),
-            None, "잉여현금흐름", ("ebit", "영업이익", "억원", "Costs"), ("tax", "세금", "억원", "영업이익 × 23%"), ("da", "상각비", "억원", "CAPEX_DA"), ("cx", "CAPEX", "억원", "CAPEX_DA"), ("dn", "순운전자본 증가", "억원", "NWC"), ("fcff", "잉여현금흐름 (FCFF)", "억원", "", 1),
-            None, "할인 (기중 현금흐름)", ("cf", "할인 대상 현금흐름", "억원", "4Q26은 남은 일수 비율만 반영"), ("n", "할인기간", "년", "남은 기간의 중간, 이후 각 연도 중간"), ("df", "할인계수", "", "WACC 반올림 없음"), ("pv", "현재가치", "억원", ""),
-            None, "영구가치", ("tn", "2032년 세후 영업이익", "억원", "2031년 × (1 + 영구성장률)"), ("rr", "재투자율", "%", "영구성장률 ÷ 신규투자 수익률"), ("tv", "2031년 말 이후 영구가치", "억원", "세후 영업이익 × (1 - 재투자율) ÷ (WACC - 성장률)"), ("ptv", "영구가치의 현재가치", "억원", "영구구간 현금흐름도 연중 발생하므로 2031년과 같은 할인계수"),
-            None, "주주가치", ("spv", "추정기간 현재가치", "억원", ""), ("ev", "영업가치", "억원", "", 1), ("fin", "금융자산, 9월 말", "억원", "현금, 단기 및 장기 금융상품. 사용제한예금 1.6억원 제외"), ("roll", "평가기준일까지 현금흐름 이월", "억원", "4Q26 FCFF의 지난 일수 비율 + 세후 금융수익"), ("rev", "달러 금융자산 환율 변동", "억원", "2025년 말 달러 현금과 금융상품 4,821만 달러 × 9월 말 이후 환율 변화"), ("ls", "리스부채", "억원", "연결 재무상태표"), ("pn", "순확정급여부채 (세후)", "억원", "연결 재무상태표"), ("lt", "소송 우발부채 (세후)", "억원", "기본은 0. 민감도에 전액 표시"), ("oc", "영업 필요현금", "억원", "기본은 0. 민감도에 표시"), ("eq", "주주가치", "억원", "", 1), ("ns", "유통주식 수", "만주", "발행 45,139,477주 - 자기주식 191,318주. 희석증권 없음"), ("ps", "주당 가치", "원", "", 1), ("nf", "순금융자산", "억원", "금융자산 + 이월 + 환율 - 리스 - 퇴직급여"),
-            None, "점검", ("tvs", "영구가치 비중", "%", "영업가치 대비"), ("tvm", "영구가치 / 2031E EBITDA", "배", ""), ("bal", "순금융자산 추이 (기말)", "억원", "배당 25% 반영")])
 D_ = lambda k, b, j: X("DCF", k, b, j, "DCF")
 one = lambda k, f, fm, bold=False: fill(DC, k, lambda b, j: f(b), fm, [0], bold)
 one("vd", lambda b: f"={CM['val_date']}", DT)
@@ -803,7 +816,8 @@ fill(DC, "da", lambda b, j: f"={X('CAPEX_DA','da',b,j)}", N0, F1)
 fill(DC, "cx", lambda b, j: f"=-{X('CAPEX_DA','tot',b,j)}", N0, F1)
 fill(DC, "dn", lambda b, j: f"=-{X('NWC','dn',b,j)}", N0, F1)
 fill(DC, "fcff", lambda b, j: f"=SUM({D_('ebit', b, j)}:{D_('dn', b, j)})", N0, F1, True)
-fill(DC, "cf", lambda b, j: f"={D_('fcff', b, 1)}*{D_('sh', b, 0)}" if j == 1 else f"={D_('fcff', b, j)}", N1, F1)
+fill(DC, "before", lambda b, j: f"=({D_('fcff', b, 1)}+{X('CAPEX_DA','exp',b,1)})*(1-{D_('sh', b, 0)})-{P_('p_e4', b)}*(1-{D_('sh', b, 0)})", N1, [1])
+fill(DC, "cf", lambda b, j: f"={D_('fcff', b, 1)}-{D_('before', b, 1)}" if j == 1 else f"={D_('fcff', b, j)}", N1, F1)
 fill(DC, "n", lambda b, j: f"={X('DCF','d2',b,0,'DCF',True)}/365" + ("/2" if j == 1 else f"+{j-3}+0.5"), '0.000', F1)
 fill(DC, "df", lambda b, j: f"=1/(1+{WACC})^{D_('n', b, j)}", '0.0000', F1)
 fill(DC, "pv", lambda b, j: f"={D_('cf', b, j)}*{D_('df', b, j)}", N1, F1)
@@ -814,7 +828,7 @@ one("ptv", lambda b: f"={D_('tv', b, 0)}*{D_('df', b, 7)}", N0)
 one("spv", lambda b: f"={D_('pv', b, 1)}+SUM({D_('pv', b, 3)}:{D_('pv', b, 7)})", N0)
 one("ev", lambda b: f"={D_('spv', b, 0)}+{D_('ptv', b, 0)}", N0, True)
 one("fin", lambda b: f"={h('b_cash','C')}+{h('b_st_fin','C')}+{h('b_lt_fin','C')}-{fct('restricted')}", N0)
-one("roll", lambda b: f"={D_('fcff', b, 1)}*(1-{D_('sh', b, 0)})+{D_('fin', b, 0)}*{CM['fin_yield']}*{D_('d1', b, 0)}/365*(1-{CM['tax']})", N0)
+one("roll", lambda b: f"={D_('before', b, 1)}+{D_('fin', b, 0)}*{CM['fin_yield']}*{D_('d1', b, 0)}/365*(1-{CM['tax']})", N0)
 one("rev", lambda b: f"=({fct('usd_cash')}+{fct('usd_fin')})*({fxv('usd_spot')}-{fxv('usd_sep')})/{RAWREF[('unit','won','v')]}", N1)
 one("ls", lambda b: f"=-({h('b_lease_st','C')}+{h('b_lease_lt','C')})", N1)
 one("pn", lambda b: f"=-{h('b_pension','C')}*(1-{CM['tax']})", N1)
@@ -834,6 +848,7 @@ fill(CO, "pt", lambda b, j: f"={C_('ebit', b, j)}+{C_('fi', b, j)}", N0)
 fill(CO, "tx", lambda b, j: f"={h('i_tax')}" if j == 0 else f"={C_('tx', b, 0)}+{C_('tx', b, 1)}" if j == 2 else f"={C_('pt', b, j)}*{CM['tax']}", N0)
 fill(CO, "ni", lambda b, j: f"={C_('pt', b, j)}-{C_('tx', b, j)}", N0, bold=True)
 fill(CO, "eps", lambda b, j: f"={C_('ni', b, 0)}*{RAWREF[('unit','won','v')]}/{fct('wavg_shares')}" if j == 0 else f"={C_('ni', b, j)}*{RAWREF[('unit','won','v')]}/{SHO}", N0)
+fill(CO, "epsr", lambda b, j: f"={C_('ni', b, j)}*{RAWREF[('unit','won','v')]}/{SHO}", N0)
 fill(CO, "eq", lambda b, j: f"={h('b_equity','C')}" if j == 0 else f"={C_('eq', b, 0)}+{C_('ni', b, 1)}" if j in (1, 2) else f"={C_('eq', b, j-1)}+{C_('ni', b, j)}-{CM['payout']}*{C_('ni', b, j-1)}", N0)
 fill(CO, "roe", lambda b, j: f"={C_('ni', b, 2)}/AVERAGE({h('b_equity','D')},{C_('eq', b, 2)})" if j == 2 else f"={C_('ni', b, j)}/AVERAGE({C_('eq', b, j-1)},{C_('eq', b, j)})" if j > 2 else None, P1)
 fill(CO, "dps", lambda b, j: f"={C_('eps', b, j)}*{CM['payout']}" if j > 1 else None, N0)
@@ -844,11 +859,11 @@ for c, hc in (("E", "F"), ("F", "G")):
         put(CO, f"{c}{s[k]}", f, fm)
     for k, f in (("opm", "ebit"), ("cr", "cogs"), ("sr", "sga"), ("em", "ebitda")):
         put(CO, f"{c}{s[k]}", f"={c}{s[f]}/{c}{s['rev']}", P1)
-    put(CO, f"{c}{s['eps']}", f"={c}{s['ni']}*{RAWREF[('unit','won','v')]}/{SHO}", N0)
+    put(CO, f"{c}{s['epsr']}", f"={c}{s['ni']}*{RAWREF[('unit','won','v')]}/{SHO}", N0)
+    put(CO, f"{c}{s['eps']}", "=" + fct("eps24" if c == "E" else "eps25"), N0)
     put(CO, f"{c}{s['roe']}", f"={c}{s['ni']}/AVERAGE(Hist!${chr(ord(hc)-1)}${H['equity']},Hist!${hc}${H['equity']})", P1)
     put(CX, f"{c}{SPEC['CAPEX_DA']['tot']}", f"=Hist!${hc}${H['capex']}", N0)
     put(CX, f"{c}{SPEC['CAPEX_DA']['da']}", f"=Hist!${hc}${H['da']}", N0)
-note(CO, f"D{s['eps']}", "2024~2025년도 비교를 위해 현재 유통주식 수로 환산")
 
 # ------------------------------------------------------------------ Cases 결과
 PX = CM["price"]
@@ -890,18 +905,22 @@ for i in range(24, 29):
 r += 8
 section(CS, r, "영구구간, 우발부채, 현금 기준 민감도")
 r += 1
-head(CS, r, ["항목", "", "", "", "", "주당 가치 (원)", "", "기본 대비", "", "설명"])
+head(CS, r, ["항목 (기본 반영액을 조건 값으로 대체)", "", "", "", "조건", "주당 가치 (원)", "", "기본 대비", "", "설명"])
 OS = {}
 AE = lambda j: X("Costs", "ae", 0, j, abs_=True)
 NN = lambda j: X("DCF", "n", 0, j, abs_=True)
 fire = lambda p: "-(" + "+".join(f"{p}*{AE(j)}*(1-{CM['tax']})/(1+{WACC})^{NN(j)}" for j in range(3, 8)) + f"+{p}*{AE(7)}*(1-{CM['tax']})*(1+{CM['tg']})/({WACC}-{CM['tg']})/(1+{WACC})^{NN(7)})"
 itron_full = f"-{raw('balance_3q26','itron_usd','sep_2026')}*{fxv('usd_spot')}/{RAWREF[('unit','won','v')]}*(1-{CM['tax']})"
-for k, lab, f, why in (("ronic_lo", "영구구간 투자수익률 15%", value_f(WACC, CM["tg"], ron="0.15"), "재투자율 13.3%"), ("ronic_w", "영구구간 투자수익률 = WACC", value_f(WACC, CM["tg"], ron=WACC), "신규투자가 초과이익을 내지 못하는 경우"), ("tm", "영구구간 영업이익률 2%p 하락", value_f(WACC, CM["tg"], tn=f"({X('DCF','ebit',0,7,abs_=True)}-0.02*{X('Revenue','rev',0,7,abs_=True)})*(1-{CM['tax']})"), "2031년 이익률이 유지되지 않는 경우"),
-                       ("eoy", "영구가치를 연말 기준으로 할인", value_f(WACC, CM["tg"], extra=f"(-{X('DCF','ptv',0,0,abs_=True)}*(1-1/(1+{WACC})^0.5))"), "기중 할인 대신 2031년 말 시점 할인계수 적용"), ("itron", "Itron 소송 청구액 전액 부담", value_f(WACC, CM["tg"], extra=f"({itron_full})"), "793만 달러, 세후 (D1, N3)"),
-                       ("fire", "대형 화재 기대손실 (연 3%, 1년치 이익)", value_f(WACC, CM["tg"], extra=f"({fire('0.03')})"), "2017년 전소 1회를 약 35년에 1회로 본 단순 계산. 근거가 약해 기본에서 제외"), ("opc", "영업 필요현금 = 2027E 매출 5%", value_f(WACC, CM["tg"], extra=f"(-0.05*{X('Revenue','rev',0,3,abs_=True)})"), "금융자산 일부를 운영자금으로 보는 경우")):
+PF = "$F${r}"  # 조건 입력 칸
+dcf0 = lambda k: X("DCF", k, 0, 0, abs_=True)
+for k, lab, par, f, why in (("ronic_lo", "영구구간 투자수익률", .15, value_f(WACC, CM["tg"], ron=PF), "기본 20%. 재투자율 = 영구성장률 ÷ 투자수익률"), ("ronic_w", "영구구간 투자수익률 = WACC", "=" + WACC, value_f(WACC, CM["tg"], ron=PF), "신규투자가 초과이익을 내지 못하는 경우"), ("tm", "영구구간 영업이익률 조정", -.02, value_f(WACC, CM["tg"], tn=f"({X('DCF','ebit',0,7,abs_=True)}+{PF}*{X('Revenue','rev',0,7,abs_=True)})*(1-{CM['tax']})"), "2031년 이익률이 유지되지 않는 경우"),
+                       ("eoy", "영구가치를 2031년 말 기준으로 할인", None, value_f(WACC, CM["tg"], extra=f"(-{X('DCF','ptv',0,0,abs_=True)}*(1-1/(1+{WACC})^0.5))"), "기중 할인 대신 2031년 말 시점 할인계수 적용"), ("itron", "Itron 소송 청구액 부담 비율", 1.0, value_f(WACC, CM["tg"], extra=f"({itron_full}*{PF}-({dcf0('lt')}))"), "793만 달러, 세후 (D1, N3). 기본에 반영된 금액을 빼고 다시 계산"),
+                       ("fire", "대형 화재 연간 발생 확률 (1년치 이익 상실)", .03, value_f(WACC, CM["tg"], extra=f"({fire(PF)})"), "2017년 전소 1회를 약 35년에 1회로 본 단순 계산. 근거가 약해 기본에서 제외"), ("opc", "영업 필요현금 / 2027E 매출", .05, value_f(WACC, CM["tg"], extra=f"(-{PF}*{X('Revenue','rev',0,3,abs_=True)}-({dcf0('oc')}))"), "금융자산 일부를 운영자금으로 보는 경우. 기본에 반영된 금액을 빼고 다시 계산")):
     r += 1
     put(CS, f"B{r}", lab)
-    put(CS, f"G{r}", f, N0, bold=True)
+    if par is not None:
+        put(CS, f"F{r}", par, P1, None if isinstance(par, str) else "input")
+    put(CS, f"G{r}", f.replace("{r}", str(r)), N0, bold=True)
     put(CS, f"I{r}", f"=G{r}-$K$6", N0)
     note(CS, f"K{r}", why)
     OS[k] = f"Cases!$G${r}"
@@ -910,12 +929,29 @@ section(CS, r, "현재 주가에 필요한 조건")
 r += 1
 k6 = "$K$6"
 IM = {}
-for k, lab, f, fm in (("fx50", "환율 50원당 주당 가치", f"=(K{CR['fx1440']}-K{CR['fx1240']})/4", N0), ("fxneed", "기준주가에 필요한 환율 (다른 가정 유지)", f"={X('Revenue','p_fx',0,0)}+({PX}-{k6})/((K{CR['fx1440']}-K{CR['fx1240']})/200)", N0), ("mneed", "기준주가에 필요한 기존 사업 이익률 상승", f"=({PX}-{k6})/(K{CR['m_up']}-{k6})*0.02", P1), ("gneed", "기준주가에 필요한 기존 사업 성장률 상승", f"=({PX}-{k6})/(K{CR['g_up']}-{k6})*0.02", P1)):
+for k, lab, f, fm in (("fx50", "환율 50원당 주당 가치", f"=(K{CR['fx1440']}-K{CR['fx1240']})/(D{CR['fx1440']}-D{CR['fx1240']})*50", N0), ("fxneed", "기준주가에 필요한 환율 (2027년 이후 고정, 다른 가정 유지)", f"=D{CR['fx1240']}+({PX}-K{CR['fx1240']})/(K{CR['fx1440']}-K{CR['fx1240']})*(D{CR['fx1440']}-D{CR['fx1240']})", N0), ("mneed", "기준주가에 필요한 기존 사업 이익률 상승", f"=({PX}-{k6})/(K{CR['m_up']}-{k6})*0.02", P1), ("gneed", "기준주가에 필요한 기존 사업 성장률 상승", f"=({PX}-{k6})/(K{CR['g_up']}-{k6})*0.02", P1)):
     put(CS, f"B{r}", lab)
     put(CS, f"G{r}", f, fm, bold=True)
     IM[k] = f"Cases!$G${r}"
     r += 1
 r += 1
+section(CS, r, "투자의견이 바뀌는 지점 (기준주가에서 한 가지 가정만 바꿀 때)")
+r += 1
+note(CS, f"B{r}", "의견은 재산정한 가치와 주가의 차이 ±15%로만 결정. 아래 값은 자동 변경 조건이 아니라 촉매가 생겼을 때 필요한 변화의 크기")
+r += 1
+head(CS, r, ["가정", "", "", "", "", "긍정 경계", "", "부정 경계"])
+RT = {}
+lin = lambda t, x0, x1, y0, y1: f"={x0}+({t}-{y0})/({y1}-{y0})*({x1}-{x0})"
+nb31 = X("Revenue", "nb", 0, 7)
+for k, lab, x0, x1, y0, y1, fm in (("value", "필요한 주당 가치 (원)", None, None, None, None, N0), ("fx", "원달러 환율, 2027년 이후 고정 (원)", f"D{CR['fx1240']}", f"D{CR['fx1440']}", f"K{CR['fx1240']}", f"K{CR['fx1440']}", N0),
+                                    ("margin", "기존 사업 이익률 변화 (%p)", f"F{CR['m_dn']}", f"F{CR['m_up']}", f"K{CR['m_dn']}", f"K{CR['m_up']}", P1), ("nb", "2031E 신사업 매출 (억원)", "0", nb31, f"K{CR['nb0']}", k6, N0)):
+    r += 1
+    put(CS, f"B{r}", lab)
+    for c, sg_ in (("G", "+0.15"), ("I", "-0.15")):
+        t_ = f"{PX}*(1{sg_})"
+        put(CS, f"{c}{r}", f"={t_}" if k == "value" else lin(f"({t_})", x0, x1, y0, y1), fm, bold=True)
+    RT[k] = r
+r += 2
 section(CS, r, "3년 보유수익률 (연환산, 날짜별 현금흐름 XIRR)")
 r += 1
 note(CS, f"B{r}", "기준주가에 매수, 매년 4월 15일 배당 수령, 2029년 12월 22일 그해 예상 EPS × 배수로 매도. 세금과 거래비용 제외")
@@ -962,9 +998,12 @@ for i, (lab, f, fm, why) in enumerate((("2026년 설비투자 계획 (공시)", 
     put(NB, f"B{i}", lab)
     put(NB, f"C{i}", f, fm)
     put(NB, f"J{i}", why, size=9)
+put(NB, "B13", "평가기준일 이후 바꿀 수 있는 증설액")
+put(NB, "C13", f"={CM['exp_plan']}-{CM['exp_done']}-{CM['exp_4q26']}*(1-{X('DCF','sh',0,0)})", N0)
+put(NB, "J13", "계획 총액 - 1~9월 기집행 - 4Q26 중 12월 22일 이전 일수분. 이전분은 매몰원가로 두 경우에 같게 반영", size=9)
 section(NB, 14, "2. 투자 실행과 미실행의 현금흐름 차이 (기본)")
 head(NB, 15, ["억원", "4Q26E", "2027E", "2028E", "2029E", "2030E", "2031E", "2032년 이후"], fills=[HEAD] + [EST] * 7)
-inc = [("nr", "신사업 매출", lambda j: f"={X('Revenue','nb',0,j)}"), ("ni", "영업이익 차이", lambda j: f"={X('DCF','ebit',0,j)}-{X('DCF','ebit',NBK,j)}"), ("nx", "증설 CAPEX", lambda j: f"=-{X('CAPEX_DA','exp',0,j)}"), ("nf", "잉여현금흐름 차이", lambda j: f"={X('DCF','fcff',0,j)}-{X('DCF','fcff',NBK,j)}"), ("np", "현재가치 차이", lambda j: f"={X('DCF','cf',0,j)}*{X('DCF','df',0,j)}-{X('DCF','cf',NBK,j)}*{X('DCF','df',NBK,j)}")]
+inc = [("nr", "신사업 매출", lambda j: f"={X('Revenue','nb',0,j)}"), ("ni", "영업이익 차이", lambda j: f"={X('DCF','ebit',0,j)}-{X('DCF','ebit',NBK,j)}"), ("nx", "증설 CAPEX 차이", lambda j: f"={X('CAPEX_DA','exp',NBK,j)}-{X('CAPEX_DA','exp',0,j)}"), ("nf", "잉여현금흐름 차이", lambda j: f"={X('DCF','fcff',0,j)}-{X('DCF','fcff',NBK,j)}"), ("np", "현재가치 차이", lambda j: f"={X('DCF','cf',0,j)}*{X('DCF','df',0,j)}-{X('DCF','cf',NBK,j)}*{X('DCF','df',NBK,j)}")]
 NR = {}
 for i, (k, lab, f) in enumerate(inc, 16):
     put(NB, f"B{i}", lab, bold=k == "np")
@@ -976,13 +1015,13 @@ put(NB, f"I{NR['nf']}", f"={X('DCF','tv',0,0)}-{X('DCF','tv',NBK,0)}", N0)
 note(NB, f"J{NR['nf']}", "2032년 이후는 영구가치 차이")
 put(NB, "B22", "순현재가치 합계", bold=True)
 put(NB, "C22", f"=SUM(C{NR['np']}:I{NR['np']})+({X('DCF','roll',0,0)}-{X('DCF','roll',NBK,0)})", N0, bold=True)
-note(NB, "J22", "4Q26 현금흐름 중 평가기준일 이전분 차이 포함")
+note(NB, "J22", "평가기준일 이전 현금흐름은 두 경우가 같아 차이가 없음")
 put(NB, "B23", "주당 (원)")
 put(NB, "C23", f"=C22*10000/{X('DCF','ns',0,0)}", N0)
 put(NB, "B24", "주당 가치 차이와 대사 (0이어야 함)")
 put(NB, "C24", f"=C23-(Cases!K{CR['base']}-Cases!K{CR['noexp']})", N1)
-section(NB, 26, "3. 손익분기 매출")
-for i, (k, lab, f, fm, why) in enumerate((("v_no", "증설 미실행 주당 가치 (원)", f"=Cases!K{CR['noexp']}", N0, "기집행액은 매몰원가로 두 경우에 같음"), ("v_0", "투자 후 매출이 없을 때 (원)", f"=Cases!K{CR['nb0']}", N0, "투자 규모만큼 가치 감소"), ("v_b", "기본 추정 (원)", f"=Cases!K{CR['base']}", N0, ""), ("mult", "손익분기 배율 (기본 추정 매출 대비)", "=(C27-C28)/(C29-C28)", '0.00"배"', "신사업 가치는 매출 배율에 비례하므로 두 점으로 계산"), ("r31", "손익분기 2031E 매출 (억원)", f"=C30*{X('Revenue','nb',0,7)}", N0, "이익률과 투자 시점은 기본 추정과 같다는 조건"), ("r31b", "기본 추정 2031E 매출 (억원)", f"={X('Revenue','nb',0,7)}", N0, "공시 목표 660억원을 1년 늦게 달성"), ("tgt", "회사 IR 목표 합계 (억원)", ext("drone_tgt")+"+"+ext("cap_tgt")[1:], N0, "드론용 1,300억원 + 커패시터 2,000억원, 달성 시점은 제시하지 않음 (N2)"), ("cov", "손익분기 / IR 목표", "=C31/C33", P1, "")), 27):
+section(NB, 26, "3. 증분 NPV 기준 손익분기 매출 (영업이익 손익분기가 아님)")
+for i, (k, lab, f, fm, why) in enumerate((("v_no", "증설 미실행 주당 가치 (원)", f"=Cases!K{CR['noexp']}", N0, "평가기준일 이전 투자액은 매몰원가로 두 경우에 같음"), ("v_0", "투자 후 매출이 없을 때 (원)", f"=Cases!K{CR['nb0']}", N0, "투자 규모만큼 가치 감소"), ("v_b", "기본 추정 (원)", f"=Cases!K{CR['base']}", N0, ""), ("mult", "손익분기 배율 (기본 추정 매출 대비)", "=(C27-C28)/(C29-C28)", '0.00"배"', "신사업 가치는 매출 배율에 비례하므로 두 점으로 계산"), ("r31", "증분 NPV가 0이 되는 2031E 매출 (억원)", f"=C30*{X('Revenue','nb',0,7)}", N0, "실행과 미실행의 주당 가치가 같아지는 매출. 이익률과 투자 시점은 기본 추정과 같다는 조건"), ("r31b", "기본 추정 2031E 매출 (억원)", f"={X('Revenue','nb',0,7)}", N0, "공시 목표 660억원을 1년 늦게 달성"), ("tgt", "회사 IR 목표 합계 (억원)", ext("drone_tgt")+"+"+ext("cap_tgt")[1:], N0, "드론용 1,300억원 + 커패시터 2,000억원, 달성 시점은 제시하지 않음 (N2)"), ("cov", "손익분기 / IR 목표", "=C31/C33", P1, "")), 27):
     put(NB, f"B{i}", lab, bold=k == "r31")
     put(NB, f"C{i}", f, fm, "input" if not isinstance(f, str) else None, bold=k == "r31")
     put(NB, f"J{i}", why, size=9)
@@ -1092,40 +1131,90 @@ for i in range(len(br)):
         if not pd.isna(br[k][i]):
             put(ES, f"{c}{rr}", "=" + raw("brokers", i, k), N0)
         else:
-            put(ES, f"{c}{rr}", "미확인" if k in ("rev27", "op27", "eps27") else "", align="right", size=9)
+            put(ES, f"{c}{rr}", "", align="right", size=9)
     put(ES, f"I{rr}", "=" + raw("brokers", i, "note"), size=9, wrap=True)
 put(ES, "B11", "이 모델 (기본)", bold=True)
 put(ES, "C11", f"={CM['val_date']}", DT, align="center", size=9)
 for c, f in zip("DEFGH", (X("Revenue", "rev", 0, 2), X("Costs", "ebit", 0, 2), X("Revenue", "rev", 0, 3), X("Costs", "ebit", 0, 3), X("Costs", "eps", 0, 3))):
     put(ES, f"{c}11", "=" + f, N0, bold=True)
-section(ES, 13, "2. 삼성증권 2026년 11월 13일 추정과 4Q26 차이")
-head(ES, 14, ["억원", "삼성증권", "이 모델", "차이", "", "", "", "설명"])
-for i, (lab, s_, m_) in enumerate((("4Q26E 매출", ext("sam_rev4"), X("Revenue", "rev", 0, 1)), ("4Q26E 영업이익", ext("sam_op4"), X("Costs", "ebit", 0, 1)), ("2026E 매출", "="+raw("brokers",0,"rev26"), X("Revenue", "rev", 0, 2)), ("2026E 영업이익", "="+raw("brokers",0,"op26"), X("Costs", "ebit", 0, 2))), 15):
+section(ES, 13, "2. 삼성증권 2026년 11월 13일 추정과 비교 (보고서 원문 K2)")
+head(ES, 14, ["억원, 원", "삼성 2026E", "이 모델 2026E", "삼성 2027E", "이 모델 2027E", "2027E 차이", "차이율", "설명"])
+sm_ = lambda k, c="fy2027": raw("samsung", k, c)
+for i, (k, lab, m_, fm, t) in enumerate((("rev", "매출", ("Costs", "rev"), N0, ""), ("op", "영업이익", ("Costs", "ebit"), N0, ""), ("ni", "순이익", ("Costs", "ni"), N0, ""), ("eps", "EPS (원)", ("Costs", "eps"), N0, "삼성증권은 발행주식 전체, 이 모델은 자기주식 차감 주식수 기준. 주식수 차이는 0.4%"),
+                                            ("gpm", "매출총이익률", None, P1, "삼성증권 손익계산서 (십억원 단위 반올림)에서 계산"), ("sgr", "판관비율", ("Costs", "sr"), P1, ""), ("opm", "영업이익률", ("Costs", "opm"), P1, ""), ("da", "상각비", ("CAPEX_DA", "da"), N0, ""), ("capex", "유형자산 투자", ("CAPEX_DA", "tot"), N0, "삼성증권은 연 150억원으로 추정해 증설 계획 1,220억원이 온전히 반영되지 않은 것으로 보임(작성자 해석). 이 모델은 무형자산과 리스 포함")), 15):
+    put(ES, f"B{i}", lab, bold=k in ("rev", "op", "eps"))
+    for c, yk, j in (("C", "fy2026", 2), ("E", "fy2027", 3)):
+        f = {"gpm": f"1-{sm_('cogs', yk)}/{sm_('rev', yk)}", "sgr": f"{sm_('sga', yk)}/{sm_('rev', yk)}", "opm": f"{sm_('op', yk)}/{sm_('rev', yk)}"}.get(k) or sm_(k, yk)
+        put(ES, f"{c}{i}", "=" + f, fm)
+        put(ES, f"{chr(ord(c) + 1)}{i}", "=" + (f"1-{X('Costs', 'cr', 0, j)}" if k == "gpm" else X(*m_, 0, j)), fm)
+    put(ES, f"G{i}", f"=F{i}-E{i}", fm)
+    if fm != P1:
+        put(ES, f"H{i}", f"=F{i}/E{i}-1", P1)
+    put(ES, f"I{i}", t, size=9, wrap=True)
+for i, (lab, k, m_) in enumerate((("4Q26E 매출", "rev", X("Revenue", "rev", 0, 1)), ("4Q26E 영업이익", "op", X("Costs", "ebit", 0, 1))), 24):
     put(ES, f"B{i}", lab)
-    put(ES, f"C{i}", s_, N0)
+    put(ES, f"C{i}", "=" + sm_(k, "q4_2026"), N0)
     put(ES, f"D{i}", "=" + m_, N0)
-    put(ES, f"E{i}", f"=D{i}-C{i}", N0)
-note(ES, "I15", "언론 인용 수치 (N6). 사업별 추정은 공개 자료에서 확인하지 못함")
-section(ES, 20, "3. 삼성증권 2027년 추정 (원문 확인 시 입력)")
-head(ES, 21, ["항목", "삼성증권", "이 모델", "차이"])
-SAM = {}
-for i, (k, lab, m_) in enumerate((("rev", "2027E 매출", X("Revenue", "rev", 0, 3)), ("op", "2027E 영업이익", X("Costs", "ebit", 0, 3)), ("eps", "2027E EPS (원)", X("Costs", "eps", 0, 3)), ("fx", "가정 환율 (원)", X("Revenue", "usd", 0, 3))), 22):
+note(ES, "I24", "1~9월은 같은 실적이므로 2026E 차이는 모두 4분기 추정에서 발생")
+section(ES, 27, "3. 사업별 매출 비교와 2027E 차이 분해")
+note(ES, "B28", "확인된 사실: 두 추정의 사업별 매출과 성장률. 1~9월 실적이 사업군별로 일치해 비교 가능")
+note(ES, "B29", "작성자 계산: 차이의 분해. 삼성증권 보고서에는 환율 가정이 없어 환율 가정의 차이는 계산하지 않고, 이 모델 안에서 환율이 줄인 금액만 구분")
+head(ES, 31, ["매출 (억원)", "삼성 2026E", "이 모델 2026E", "삼성 2027E", "이 모델 2027E", "삼성 성장률", "이 모델 성장률", "1~9월 실적 차이 (억원, 분류 대사)"])
+SEGS = (("sg", "스마트그리드용", ["bobbin"]), ("og", "오일앤가스용 (Innova 포함)", ["high_temp", "innova", "elim"]), ("mil", "군수용 (앰플, 열전지, Wound)", ["ampoule", "thermal", "wound"]), ("etc", "기타 (EDLC, 용역, 신사업)", ["other", "service", "nb"]))
+RK = lambda g, j: X("Revenue", {"innova": "inn", "elim": "elim", "nb": "nb"}.get(g, "r_" + g), 0, j)
+u26 = X("Revenue", "usd", 0, 2)
+# 2027년 매출을 2026년 평균 환율로 다시 계산
+ccy26 = lambda g: f"{X('Revenue','innc',0,3)}*{X('Revenue','cad',0,2)}/100" if g == "innova" else f"{X('Revenue','innc',0,3)}*{X('Revenue','cad',0,2)}/100*{B['elim']}" if g == "elim" else X("Revenue", "nb", 0, 3) if g == "nb" else f"{X('Revenue','v_' + g,0,3)}*(1+Base_Year!$G${GB[g]}*({u26}/{B['fx9']}-1))"
+whyS = {"sg": "삼성 17% 성장, 이 모델은 1~9월 고정환율 성장 1%를 근거로 3%", "og": "삼성 25% 성장, 이 모델은 경쟁사 화재 대체 수요의 둔화 반영", "mil": "삼성 20% 성장, 이 모델은 4분기 납품 규모를 더 낮게 봄", "etc": ""}
+head(ES, 38, ["2027E 매출 차이 분해 (억원)", "차이", "2026E 출발점", "2027E 성장률", "그중 이 모델의 환율 효과", "환율 외 성장률 차이", "", "설명"])
+for i, (k, lab, gs) in enumerate(SEGS, 32):
+    d = i + 7
     put(ES, f"B{i}", lab)
-    put(ES, f"C{i}", None, N0, "input", fill=KEY)
-    put(ES, f"D{i}", "=" + m_, N0)
-    put(ES, f"E{i}", f'=IF(C{i}="","입력 필요",D{i}-C{i})', N0)
-note(ES, "I22", "11월 13일 보고서 링크가 만료돼 원문을 확인하지 못함. 노란 칸에 입력하면 아래 분해에 사용 가능")
-section(ES, 27, "4. IBK투자증권 2027년 추정과의 차이 분해")
-note(ES, "B28", "IBK는 7월 22일 발표로 사업별 추정을 공개한 가장 최근 원문. 환율 가정이 적혀 있지 않아 발표 달 평균 환율로 간주")
-put(ES, "B29", "IBK 가정 환율 (추정, 원)")
-put(ES, "C29", "=" + fxv("usd_jul"), N0)
-head(ES, 30, ["매출 (억원)", "IBK 2027E", "이 모델", "차이", "환율 효과", "물량과 수주 차이", "", "설명"])
+    put(ES, f"C{i}", "=" + sm_(k, "fy2026"), N0)
+    put(ES, f"D{i}", "=" + "+".join(RK(g, 2) for g in gs), N0)
+    put(ES, f"E{i}", "=" + sm_(k), N0)
+    put(ES, f"F{i}", "=" + "+".join(RK(g, 3) for g in gs), N0)
+    put(ES, f"I{i}", f"=({'+'.join(RK(g, 0) for g in gs)})-({'+'.join(sm_(k, q) for q in ('q1_2026', 'q2_2026', 'q3_2026'))})", N0)
+    put(ES, f"B{d}", lab)
+    put(ES, f"C{d}", f"=F{i}-E{i}", N0)
+    put(ES, f"D{d}", f"=(D{i}-C{i})*E{i}/C{i}", N0)
+    put(ES, f"E{d}", f"=C{d}-D{d}", N0)
+    put(ES, f"F{d}", f"=F{i}-({'+'.join(ccy26(g) for g in gs)})", N0)
+    put(ES, f"G{d}", f"=E{d}-F{d}", N0)
+    put(ES, f"I{d}", whyS[k], size=9, wrap=True)
+put(ES, "B36", "합계", bold=True)
+put(ES, "B43", "합계", bold=True)
+for c in "CDEF":
+    put(ES, f"{c}36", f"=SUM({c}32:{c}35)", N0, bold=True)
+for c in "CDEFG":
+    put(ES, f"{c}43", f"=SUM({c}39:{c}42)", N0, bold=True)
+for i in range(32, 37):
+    put(ES, f"G{i}", f"=E{i}/C{i}-1", P1)
+    put(ES, f"H{i}", f"=F{i}/D{i}-1", P1)
+put(ES, "I36", "=MAX(ABS(I32),ABS(I33),ABS(I34),ABS(I35))", N0)
+note(ES, "B44", "출발점 = 2026E 매출 차이 × (1 + 삼성 성장률). 성장률 = 이 모델 2026E × 성장률 차이. 환율 효과 = 이 모델의 2027E 매출 - 같은 매출을 2026년 평균 환율로 계산한 값")
+section(ES, 47, "4. 영업이익과 가치평가 차이")
+head(ES, 48, ["2027E 영업이익 차이 (억원)", "금액", "", "", "", "", "", "계산"])
+for i, (lab, f, t) in enumerate((("매출 차이", "=G15*E21", "매출 차이 × 삼성증권 영업이익률"), ("매출총이익률 차이", "=G19*F15", "이익률 차이 × 이 모델 매출. 삼성증권의 비용 세부 가정은 공개되지 않아 더 나누지 않음"), ("판관비율 차이", "=-G20*F15", ""), ("합계", "=G16", "이 모델 - 삼성증권. 십억원 단위 반올림으로 생기는 오차는 1억원 안팎")), 49):
+    put(ES, f"B{i}", lab, bold=i == 52)
+    put(ES, f"C{i}", f, N0, bold=i == 52)
+    put(ES, f"I{i}", t, size=9, wrap=True)
+head(ES, 54, ["목표주가와 적정가치 (원)", "금액", "", "", "", "", "", "계산"])
+for i, (lab, f, t) in enumerate((("삼성증권 목표주가", ext("sam_tp"), "2027E EPS 1,889원 × 17.9배 = 33,814원을 33,000원으로 제시. 배수는 2차전지 비교기업 평균 35.8배에 50% 할인"), ("EPS 차이", f"=G18*{raw('external','sam_pe','value')}", "EPS 차이 × 삼성증권 목표 P/E"), ("평가방법 차이", "=C58-C55-C56", "나머지. P/E와 DCF의 차이로, DCF는 증설 투자 지출을 현금흐름에 반영"), ("이 모델 주당 가치", f"=Cases!K{CR['base']}", ""), ("참고: 이 모델 EPS에 17.9배 적용", f"=F18*{raw('external','sam_pe','value')}", "")), 55):
+    put(ES, f"B{i}", lab, bold=i in (55, 58))
+    put(ES, f"C{i}", f, N0, bold=i in (55, 58))
+    put(ES, f"I{i}", t, size=9, wrap=True)
+section(ES, 63, "5. IBK투자증권 2027년 추정과의 차이 분해")
+note(ES, "B64", "IBK는 7월 22일 발표로 3분기 환율 하락 이전 추정. 환율 가정이 적혀 있지 않아 발표 달 평균 환율로 간주")
+put(ES, "B65", "IBK 가정 환율 (추정, 원)")
+put(ES, "C65", "=" + fxv("usd_jul"), N0)
+head(ES, 66, ["매출 (억원)", "IBK 2027E", "이 모델", "차이", "환율 효과", "환율 외 차이", "", "설명"])
 seg = D["ibk_segments"]
 Fk = f"({X('Revenue','usd',0,3)}/{B['fx9']}-1)"
-Fi = f"($C$29/{B['fx9']}-1)"
+Fi = f"($C$65/{B['fx9']}-1)"
 sgw = {"g": lambda g: f"{X('Revenue','r_' + g, 0, 3)}-{X('Revenue','v_' + g, 0, 3)}*(1+Base_Year!$G${GB[g]}*{Fi})"}
 why = {"스마트그리드": "IBK는 7.9% 성장, 이 모델은 1~9월 실제 성장 1%를 근거로 3%", "에너지": "IBK는 13% 성장, 이 모델은 경쟁사 화재 대체 수요의 둔화 반영", "방산": "IBK는 36% 성장. 열전지 증설과 인도 수주를 더 빠르게 반영", "기타": "IBK 278억원의 세부 내역은 비공개"}
-for i, rec in enumerate(seg.itertuples(index=False), 31):
+for i, rec in enumerate(seg.itertuples(index=False), 67):
     ks = rec.model_groups.split(";")
     mod, fxe = [], []
     for g in ks:
@@ -1134,10 +1223,10 @@ for i, rec in enumerate(seg.itertuples(index=False), 31):
             fxe.append(sgw["g"](g))
         elif g == "innova":
             mod.append(X("Revenue", "inn", 0, 3))
-            fxe.append(f"{X('Revenue','inn',0,3)}*(1-$C$29/{X('Revenue','usd',0,3)})")
+            fxe.append(f"{X('Revenue','inn',0,3)}*(1-$C$65/{X('Revenue','usd',0,3)})")
         elif g == "elim":
             mod.append(X("Revenue", "elim", 0, 3))
-            fxe.append(f"{X('Revenue','elim',0,3)}*(1-$C$29/{X('Revenue','usd',0,3)})")
+            fxe.append(f"{X('Revenue','elim',0,3)}*(1-$C$65/{X('Revenue','usd',0,3)})")
         else:
             mod.append(X("Revenue", "nb", 0, 3))
     put(ES, f"B{i}", "=" + raw("ibk_segments", rec.segment, "segment"))
@@ -1147,49 +1236,60 @@ for i, rec in enumerate(seg.itertuples(index=False), 31):
     put(ES, f"F{i}", "=" + "+".join(fxe), N0)
     put(ES, f"G{i}", f"=E{i}-F{i}", N0)
     put(ES, f"I{i}", why[rec.segment], size=9, wrap=True)
-put(ES, "B35", "합계", bold=True)
+put(ES, "B71", "합계", bold=True)
 for c in "CDEFG":
-    put(ES, f"{c}35", f"=SUM({c}31:{c}34)", N0, bold=True)
-head(ES, 37, ["영업이익 (억원)", "금액", "", "", "", "", "", "계산"])
+    put(ES, f"{c}71", f"=SUM({c}67:{c}70)", N0, bold=True)
+head(ES, 73, ["영업이익 (억원)", "금액", "", "", "", "", "", "계산"])
 IK = 2
 ibk = lambda k: raw("brokers", IK, k)
 im = f"({ibk('op27')}/{ibk('rev27')})"
-fxop = f"(Cases!O{CR['base']}-Cases!O{CR['fx1440']})/(1440-{X('Revenue','usd',0,3)})*(C29-{X('Revenue','usd',0,3)})"
+fxop = f"-(Cases!O{CR['fx1440']}-Cases!O{CR['fx1240']})/(Cases!D{CR['fx1440']}-Cases!D{CR['fx1240']})*(C65-{X('Revenue','usd',0,3)})"
 for i, (lab, f, t) in enumerate((("IBK 2027E 영업이익", "=" + ibk("op27"), "매출 3,729억원, 영업이익률 27.5%"), ("환율 효과", "=" + fxop, "Cases 시트의 환율 민감도를 IBK 가정 환율까지 적용. 매출 감소와 재료비 감소를 함께 반영"),
-                                 ("물량과 수주 차이", f"=G35*(1-({ibk('cogs27')}*0.7)/{ibk('rev27')})", "매출 차이 × 공헌이익률. IBK 매출원가의 70%를 변동비로 간주한 작성자 가정"), ("비용 구조와 판관비 차이", "=C42-C38-C39-C40", "나머지. 이 모델은 1~9월 실제 원가 구조와 낮은 판관비율을 사용"), ("이 모델 2027E 영업이익", f"={X('Costs','ebit',0,3)}", "")), 38):
-    put(ES, f"B{i}", lab, bold=i in (38, 42))
-    put(ES, f"C{i}", f, N0, bold=i in (38, 42))
+                                 ("환율 외 매출 차이", f"=G71*(1-({ibk('cogs27')}*0.7)/{ibk('rev27')})", "매출 차이 × 공헌이익률. IBK 매출원가의 70%를 변동비로 간주한 작성자 가정"), ("비용 구조와 판관비 차이", "=C78-C74-C75-C76", "나머지. 이 모델은 1~9월 실제 원가 구조와 낮은 판관비율을 사용"), ("이 모델 2027E 영업이익", f"={X('Costs','ebit',0,3)}", "")), 74):
+    put(ES, f"B{i}", lab, bold=i in (74, 78))
+    put(ES, f"C{i}", f, N0, bold=i in (74, 78))
     put(ES, f"I{i}", t, size=9, wrap=True)
-head(ES, 44, ["비율", "IBK 2027E", "이 모델", "차이"])
-for i, (lab, a_, b_) in enumerate((("매출원가율", f"={ibk('cogs27')}/{ibk('rev27')}", X("Costs", "cr", 0, 3)), ("판관비율", f"={ibk('sga27')}/{ibk('rev27')}", X("Costs", "sr", 0, 3)), ("영업이익률", f"={im}", X("Costs", "opm", 0, 3))), 45):
+head(ES, 80, ["비율", "IBK 2027E", "이 모델", "차이"])
+for i, (lab, a_, b_) in enumerate((("매출원가율", f"={ibk('cogs27')}/{ibk('rev27')}", X("Costs", "cr", 0, 3)), ("판관비율", f"={ibk('sga27')}/{ibk('rev27')}", X("Costs", "sr", 0, 3)), ("영업이익률", f"={im}", X("Costs", "opm", 0, 3))), 81):
     put(ES, f"B{i}", lab)
     put(ES, f"C{i}", a_, P1)
     put(ES, f"D{i}", "=" + b_, P1)
     put(ES, f"E{i}", f"=D{i}-C{i}", P1)
-put(ES, "B48", "EPS (원)")
-put(ES, "C48", "=" + ibk("eps27"), N0)
-put(ES, "D48", f"={X('Costs','eps',0,3)}", N0)
-put(ES, "E48", "=D48-C48", N0)
+put(ES, "B84", "EPS (원)")
+put(ES, "C84", "=" + ibk("eps27"), N0)
+put(ES, "D84", f"={X('Costs','eps',0,3)}", N0)
+put(ES, "E84", "=D84-C84", N0)
 
-section(ES, 50, "5. 2026E에서 2027E로 영업이익 변화 요인")
-head(ES, 51, ["영업이익 (억원)", "금액", "", "", "", "", "", "계산"])
-_sl = f"(Cases!O{CR['fx1440']}-Cases!O{CR['fx1240']})/200"
-for i, (lab, f, t) in enumerate((("2026E 영업이익", f"={X('Costs','ebit',0,2)}", ""), ("일회성 퇴직금 소멸", f"={CM['severance']}", "2Q26 비용"), ("물량 증가와 인건비 등", "=C57-C52-C53-C55-C56", "나머지. 물량 기여에서 임금과 경비 증가를 뺀 값"),
-                                 ("환율", f"=({X('Revenue','usd',0,3)}-{X('Revenue','usd',0,2)})*{_sl}", "2026년 평균 환율에서 2027년 가정 환율로 하락. Cases의 환율 민감도 적용"), ("상각비와 신사업 준비비용", f"=-({X('CAPEX_DA','da',0,3)}-{X('CAPEX_DA','da',0,2)})+{X('Costs','ne',0,3)}", "증설 자산 상각과 초기 가동비용"), ("2027E 영업이익", f"={X('Costs','ebit',0,3)}", "")), 52):
-    put(ES, f"B{i}", lab, bold=i in (52, 57))
-    put(ES, f"C{i}", f, N0, bold=i in (52, 57))
+section(ES, 86, "6. 2026E에서 2027E로 영업이익 변화 요인")
+head(ES, 87, ["영업이익 (억원)", "금액", "", "", "", "", "", "계산"])
+_sl = f"(Cases!O{CR['fx1440']}-Cases!O{CR['fx1240']})/(Cases!D{CR['fx1440']}-Cases!D{CR['fx1240']})"
+for i, (lab, f, t) in enumerate((("2026E 영업이익", f"={X('Costs','ebit',0,2)}", ""), ("일회성 퇴직금 소멸", f"={CM['severance']}", "2Q26 비용"), ("본업 성장과 인건비 등", "=C93-C88-C89-C91-C92", "나머지. 고정환율 매출 증가의 이익 기여에서 임금과 경비 증가를 뺀 값"),
+                                 ("환율", f"=({X('Revenue','usd',0,3)}-{X('Revenue','usd',0,2)})*{_sl}", "2026년 평균 환율에서 2027년 가정 환율로 하락. Cases의 환율 민감도 적용"), ("상각비와 신사업 준비비용", f"=-({X('CAPEX_DA','da',0,3)}-{X('CAPEX_DA','da',0,2)})+{X('Costs','ne',0,3)}", "증설 자산 상각과 초기 가동비용"), ("2027E 영업이익", f"={X('Costs','ebit',0,3)}", "")), 88):
+    put(ES, f"B{i}", lab, bold=i in (88, 93))
+    put(ES, f"C{i}", f, N0, bold=i in (88, 93))
     put(ES, f"I{i}", t, size=9, wrap=True)
 
 # ------------------------------------------------------------------ Change_Log
 bj = ROOT / "data" / "bridge.json"
 head(CL, 4, ["단계", "주당 가치 (원)", "변화 (원)", "내용"])
-BR = json.loads(bj.read_text(encoding="utf-8")) if bj.exists() else []
+BJ = json.loads(bj.read_text(encoding="utf-8"))
+BR = BJ["steps"]
 for i, (lab, v, t) in enumerate(BR, 5):
     last = i == 4 + len(BR)
     put(CL, f"B{i}", lab, bold=i == 5 or last)
     put(CL, f"C{i}", f"=Cases!K{CR['base']}" if last else v, N0, None if last else "input", bold=i == 5 or last)
     if i > 5:
         put(CL, f"D{i}", f"=C{i}-C{i-1}", N0)
+    put(CL, f"E{i}", t, size=9, wrap=True)
+    CL.row_dimensions[i].height = 30
+r = 7 + len(BR)
+section(CL, r, "최종 검수에서 바뀐 값 (직전 배포본 대비)")
+head(CL, r + 1, ["항목", "직전", "이번", "원인"])
+NOWV = {"base": f"=Cases!K{CR['base']}", "bear": f"=Cases!K{CR['bear']}", "bull": f"=Cases!K{CR['bull']}", "noexp": f"=Cases!K{CR['noexp']}", "even": "=NewBiz!C31"}
+for i, (k, lab, v, t) in enumerate(BJ["review"], r + 2):
+    put(CL, f"B{i}", lab)
+    put(CL, f"C{i}", v, N0, "input")
+    put(CL, f"D{i}", NOWV[k], N0)
     put(CL, f"E{i}", t, size=9, wrap=True)
     CL.row_dimensions[i].height = 30
 
@@ -1200,11 +1300,24 @@ ALLB = range(NC)
 checks = [("1~9월 매출: 모델 = 공시", "=" + r0("rev", "Revenue"), f"={h('i_revenue')}", .5, "제품, Innova, 연결 제거 합계"), ("1~9월 영업이익: 모델 = 공시", "=" + r0("ebit"), f"={h('i_operating_income')}", .5, "비용 구조 합계가 공시와 일치"), ("1~9월 매출원가: 모델 = 공시", "=" + r0("cogs"), f"={h('i_cogs')}", .5, ""), ("1~9월 판관비: 모델 = 공시", "=" + r0("sga"), f"={h('i_sga')}", .5, ""), ("1~9월 순이익: 모델 = 공시", "=" + r0("ni"), f"={h('i_net_income')}", .5, ""), ("1~9월 EPS: 모델 = 공시 961원", "=" + r0("eps"), ext("eps9"), 1, "가중평균 유통주식 수 기준"),
           ("성격별 비용 합계 = 매출원가 + 판관비", f"={B['cost_tot']}", f"={h('i_cogs')}+{h('i_sga')}", .5, "연결 주석 29와 손익계산서"), ("2025년 성격별 비용 합계 = 매출 - 영업이익", f"={h('n_total','D')}", f"={h('revenue','G')}-{h('operating_income','G')}", 1, "사업보고서 주석 31과 연간 손익"), ("영업외손익 분해 합계 = 공시", f"={h('no_sum','C')}", f"={h('i_nonop','C')}", .5, "주석 30, 31"), ("별도 매출 합계 (2025) = 제품 합계", f"=Base_Year!C{GT}", f"=SUM(Revenue!F{SPEC['Revenue']['r_' + GK[0]]}:F{SPEC['Revenue']['r_' + GK[-1]]})", .1, ""),
           ("유형자산 변동: 기초 + 증감 = 기말", "=SUMPRODUCT(" + RAWREF[("ppe", "land", "open")] + ":" + RAWREF[("ppe", "cip", "other")].replace("Raw_Data!", "") + "*1)", "=SUM(" + RAWREF[("ppe", "land", "close")] + ":" + RAWREF[("ppe", "cip", "close")].replace("Raw_Data!", "") + ")", 5, "천원. 연결 주석 15"),
-          ("증설 CAPEX 합계 = 계획 1,220억원", f"={X('CAPEX_DA','cum',0,7)}", f"={CM['exp_plan']}", .5, "기집행 + 잔여"), ("인수 무형자산 상각 합계 = 9월 말 잔액", f"={X('CAPEX_DA','ppa',0,1)}+SUM({X('CAPEX_DA','ppa',0,3)}:{X('CAPEX_DA','ppa',0,7).split('!')[1]})", f"={B['ppa_left']}", .1, "중복 가산 없음"), ("기존 자산 상각 합계 ≤ 9월 말 장부금액", f"={X('CAPEX_DA','dx',0,1)}+SUM({X('CAPEX_DA','dx',0,3)}:{X('CAPEX_DA','dx',0,7).split('!')[1]})", "=(" + "+".join(raw("ppe", k, "close") for k in DK) + f")/{ck}", "le", "과대 상각 방지"),
-          ("현재가치 합계 + 영구가치 = 영업가치", f"={X('DCF','spv',0,0)}+{X('DCF','ptv',0,0)}", f"={X('DCF','ev',0,0)}", .01, ""), ("민감도 표 중앙값 = 기본 주당 가치", f"=Cases!E{SENS + 3}", f"=Cases!K{CR['base']}", 1, "두 경로로 계산"), ("신사업 순현재가치 = 케이스 차이", "=NewBiz!C24", "=0", 1, "주당 원"), ("4Q26 할인 대상 비율 + 이월 비율 = 100%", f"={X('DCF','d1',0,0)}+{X('DCF','d2',0,0)}", "=DATE(2026,12,31)-DATE(2026,9,30)", 0, "일수"), ("약세 < 기본 < 강세", f"=IF(AND(Cases!K{CR['bear']}<Cases!K{CR['base']},Cases!K{CR['base']}<Cases!K{CR['bull']}),1,0)", "=1", 0, ""), ("환율 상승 시 가치 상승 (단조성)", f"=IF(AND(Cases!K{CR['fx1240']}<Cases!K{CR['fx1290']},Cases!K{CR['fx1290']}<Cases!K{CR['base']},Cases!K{CR['base']}<Cases!K{CR['fx1390']},Cases!K{CR['fx1390']}<Cases!K{CR['fx1440']}),1,0)", "=1", 0, ""),
-          ("비중 합계: 매출원가율 + 판관비율 + 영업이익률", f"={X('Costs','cr',0,3)}+{X('Costs','sr',0,3)}+{X('Costs','opm',0,3)}", "=1", .0001, "2027E"), ("주가 기준일 = 평가기준일", f"={CM['price_date']}", f"={CM['val_date']}", 0, ""), ("재무정보 기준일 ≤ 평가기준일", f"={CM['bs_date']}", f"={CM['val_date']}", "le", ""), ("원가 구조 사후 검증 오차 5% 이내", f"=ABS({B['back_err']})", "=0.05", "le", "2025년 1~9월 영업이익 재현"), ("IBK 매출 분해 합계 = 추정 매출", "=Estimates!C35", "=" + ibk("rev27"), 1, ""), ("영업이익 차이 분해 합계", "=SUM(Estimates!C38:C41)", "=Estimates!C42", .5, "")]
+          ("증설 CAPEX 합계 = 계획 총액", f"={X('CAPEX_DA','cum',0,7)}", f"={CM['exp_plan']}", .5, "기집행 + 4Q26 + 잔여"), ("인수 무형자산 상각 합계 = 9월 말 잔액", f"={X('CAPEX_DA','ppa',0,1)}+SUM({X('CAPEX_DA','ppa',0,3)}:{X('CAPEX_DA','ppa',0,7).split('!')[1]})", f"={B['ppa_left']}", .1, "중복 가산 없음"), ("기존 자산 상각 합계 ≤ 9월 말 장부금액", f"={X('CAPEX_DA','dx',0,1)}+SUM({X('CAPEX_DA','dx',0,3)}:{X('CAPEX_DA','dx',0,7).split('!')[1]})", "=(" + "+".join(raw("ppe", k, "close") for k in DK) + f")/{ck}", "le", "과대 상각 방지"),
+          ("현재가치 합계 + 영구가치 = 영업가치", f"={X('DCF','spv',0,0)}+{X('DCF','ptv',0,0)}", f"={X('DCF','ev',0,0)}", .01, ""), ("삼성증권 사업별 매출 합계 = 총매출 (2027E)", "=Estimates!E36", "=Estimates!E15", 5, "반올림 차이 허용"), ("1~9월 사업별 매출: 삼성증권 = 모델 분류 (최대 차이)", "=Estimates!I36", "=0", 5, "억원. 사업군 구분이 같은지 확인"), ("영업이익 차이 분해 합계 (삼성증권)", "=SUM(Estimates!C49:C51)", "=Estimates!C52", 2, "십억원 단위 반올림 오차"),
+          ("실행과 미실행의 평가기준일 이월 현금흐름이 같음", f"={X('DCF','roll',0,0)}", f"={X('DCF','roll',NBK,0)}", .001, "매몰원가 처리"), ("CAPEX 합계 (1~9월) = 공시 취득액 + 리스 + 무형자산", f"={X('CAPEX_DA','tot',0,0)}", f"={h('i_capex')}+{X('CAPEX_DA','rou',0,0)}+{X('CAPEX_DA','icap',0,0)}", .01, "기집행액 중복 없음"), ("민감도 표 중앙값 = 기본 주당 가치", f"=Cases!E{SENS + 3}", f"=Cases!K{CR['base']}", 1, "두 경로로 계산"), ("신사업 순현재가치 = 케이스 차이", "=NewBiz!C24", "=0", 1, "주당 원"), ("4Q26 할인 대상 비율 + 이월 비율 = 100%", f"={X('DCF','d1',0,0)}+{X('DCF','d2',0,0)}", "=DATE(2026,12,31)-DATE(2026,9,30)", 0, "일수"), ("약세 < 기본 < 강세", f"=IF(AND(Cases!K{CR['bear']}<Cases!K{CR['base']},Cases!K{CR['base']}<Cases!K{CR['bull']}),1,0)", "=1", 0, ""), ("환율 상승 시 가치 상승 (단조성)", f"=IF(AND(Cases!K{CR['fx1240']}<Cases!K{CR['fx1290']},Cases!K{CR['fx1290']}<Cases!K{CR['fx1390']},Cases!K{CR['fx1390']}<Cases!K{CR['fx1440']}),1,0)", "=1", 0, ""),
+          ("비중 합계: 매출원가율 + 판관비율 + 영업이익률", f"={X('Costs','cr',0,3)}+{X('Costs','sr',0,3)}+{X('Costs','opm',0,3)}", "=1", .0001, "2027E"), ("주가 기준일 = 평가기준일", f"={CM['price_date']}", f"={CM['val_date']}", 0, ""), ("재무정보 기준일 ≤ 평가기준일", f"={CM['bs_date']}", f"={CM['val_date']}", "le", ""), ("원가 구조 사후 검증 오차 5% 이내", f"=ABS({B['back_err']})", "=0.05", "le", "2025년 1~9월 영업이익 재현"), ("IBK 매출 분해 합계 = 추정 매출", "=Estimates!C71", "=" + ibk("rev27"), 1, ""), ("영업이익 차이 분해 합계", "=SUM(Estimates!C74:C77)", "=Estimates!C78", .5, "")]
+yr = lambda k: f"Assumptions!$I${AY[k]}:$W${AY[k]}"
+flag = lambda cond: f"=IF({cond},1,0)"
+a_c = lambda k: CM[k]
+inputs = [("입력: 영구성장률 < WACC - 1%p, 투자수익률 > 성장률", flag(f"AND({a_c('tg')}<{WACC}-0.01,{a_c('ronic')}>{a_c('tg')},{a_c('tg')}>=0)"), "벗어나면 영구가치가 음수이거나 과도하게 커짐"),
+          ("입력: 재무정보 기준일 ≤ 평가기준일 ≤ 2026년 말", flag(f"AND({a_c('val_date')}>={a_c('bs_date')},{a_c('val_date')}<=DATE(2026,12,31))"), "모델의 첫 추정기간이 4Q26이므로 이 범위에서만 유효"),
+          ("입력: 연도별 환율 500~3,000원", flag(f"AND(COUNT({yr('fx')})=15,MIN({yr('fx')})>=500,MAX({yr('fx')})<=3000)"), "빈칸과 단위 오류 확인"),
+          ("입력: 기집행 + 4Q26 증설 ≤ 계획 총액", flag(f"AND({a_c('exp_done')}>=0,{a_c('exp_4q26')}>=0,{a_c('exp_done')}+{a_c('exp_4q26')}<={a_c('exp_plan')},{a_c('exp_done')}<={h('i_capex')})"), "기집행액은 1~9월 유형자산 취득액을 넘을 수 없음"),
+          ("입력: 비율 항목 0~100%", flag(f"AND(MIN({a_c('tax')},{a_c('itron_p')},{a_c('opcash')},{a_c('usd_share')},{a_c('umat')},{a_c('payout')})>=0,MAX({a_c('tax')},{a_c('itron_p')},{a_c('opcash')},{a_c('usd_share')},{a_c('umat')},{a_c('payout')})<=1)"), "세율, 소송 부담, 필요현금, 달러 비중, 배당성향"),
+          ("입력: 시나리오 번호와 증설 여부", flag(f"AND(MIN(Cases!C6:C{5 + NC})>=1,MAX(Cases!C6:C{5 + NC})<=3,MIN(Cases!H6:H{5 + NC})>=0,MAX(Cases!H6:H{5 + NC})<=1)"), "시나리오 1~3, 증설 0 또는 1")]
+IN0 = 5 + len(checks)
+checks += [(a, b, "=1", 0, c) for a, b, c in inputs]
+INOK = f"COUNTIF(Checks!$F${IN0}:$F${4 + len(checks)},\"통과\")={len(inputs)}"
 for i, (lab, a_, b_, tol, t) in enumerate(checks, 5):
-    dts = "기준일" in lab
+    dts = lab in ("주가 기준일 = 평가기준일", "재무정보 기준일 ≤ 평가기준일")
     put(CK, f"B{i}", lab)
     put(CK, f"C{i}", a_, DT if dts else N2)
     put(CK, f"D{i}", b_, DT if dts else N2)
@@ -1221,13 +1334,15 @@ CK.freeze_panes = "B5"
 
 # ------------------------------------------------------------------ Summary
 put(SUM, "B4", "투자판단", bold=True)
-rate = f'=IF(C6>=15%,"긍정",IF(C6<=-15%,"부정","중립"))'
+rate = f'=IF({INOK},IF(C6>=15%,"긍정",IF(C6<=-15%,"부정","중립")),"입력 확인")'
 S = {}
 for i, (k, lab, f, fm) in enumerate((("val", "적정가치 (원, 백원 단위)", f"=ROUND(Cases!K{CR['base']},-2)", N0), ("up", "기준주가 대비", f"=C5/C7-1", P1), ("px", "기준주가 (원)", f"={PX}", N0), ("rate", "투자의견", rate, None), ("vd", "평가기준일 = 주가 기준일", f"={CM['val_date']}", DT), ("bd", "재무정보 기준일", f"={CM['bs_date']}", DT), ("chk", "모델 검증", f"={CHK}", None)), 5):
     put(SUM, f"B{i}", lab)
     put(SUM, f"C{i}", f, fm, bold=k in ("val", "rate", "up"), align="right", fill=KEY if k == "val" else None)
     S[k] = i
-note(SUM, "B12", "표시 기준: 반올림한 적정가치 ÷ 기준주가 - 1. 의견 구분은 ±15%")
+note(SUM, "B12", "의견은 반올림한 적정가치와 기준주가의 차이로만 결정(±15%). 주당 가치와 시가총액은 발행주식에서 자기주식을 뺀 44,948,159주 기준")
+for c in ("C8", "C11"):
+    SUM.conditional_formatting.add(c, FormulaRule(formula=[f'ISNUMBER(SEARCH("확인",{c}))'], fill=PatternFill("solid", bgColor="FFC7CE")))
 for i, (lab, f, fm) in enumerate((("약세 (원)", f"=ROUND(Cases!K{CR['bear']},-2)", N0), ("강세 (원)", f"=ROUND(Cases!K{CR['bull']},-2)", N0), ("WACC", f"={WACC}", P2), ("영구성장률", f"={CM['tg']}", P1), ("영업가치", f"={X('DCF','ev',0,0)}", N0), ("순금융자산", f"={X('DCF','nf',0,0)}", N0), ("주주가치", f"={X('DCF','eq',0,0)}", N0)), 5):
     put(SUM, f"G{i}", lab)
     put(SUM, f"I{i}", f, fm, bold=True)
@@ -1273,6 +1388,6 @@ OUT.parent.mkdir(exist_ok=True)
 wb.save(OUT)
 for ws in (RV, CO, CX, NW, DC):
     ws.print_area = f"B1:O{ws.max_row}"
-MAP = dict(RAW={f"{a}|{b}|{c}": v.replace("Raw_Data!", "").replace("$", "") for (a, b, c), v in RAWREF.items()}, SPEC=SPEC, CASES={k: i for i, (k, *_) in enumerate(CASES)}, CR=CR, H=H, B={k: v.split("!")[1].replace("$", "") for k, v in B.items()}, CM={k: v.split("!")[1].replace("$", "") for k, v in CM.items()}, AY=AY, GB=GB, GT=GT, WR=WR, OS={k: v.split("!")[1].replace("$", "") for k, v in OS.items()}, IM={k: v.split("!")[1].replace("$", "") for k, v in IM.items()}, IRR=IRR, SENS=SENS, NR=NR, S=S, OUTR=OUTR, W0=W0, WB=WB, CHK=last + 2, NBR=len(BR))
+MAP = dict(RAW={f"{a}|{b}|{c}": v.replace("Raw_Data!", "").replace("$", "") for (a, b, c), v in RAWREF.items()}, SPEC=SPEC, CASES={k: i for i, (k, *_) in enumerate(CASES)}, CR=CR, H=H, B={k: v.split("!")[1].replace("$", "") for k, v in B.items()}, CM={k: v.split("!")[1].replace("$", "") for k, v in CM.items()}, AY=AY, GB=GB, GT=GT, WR=WR, OS={k: v.split("!")[1].replace("$", "") for k, v in OS.items()}, IM={k: v.split("!")[1].replace("$", "") for k, v in IM.items()}, IRR=IRR, RT=RT, SENS=SENS, NR=NR, S=S, OUTR=OUTR, W0=W0, WB=WB, CHK=last + 2, NBR=len(BR))
 (ROOT / "model" / "cell_map.json").write_text(json.dumps(MAP, ensure_ascii=False))
 print("저장:", OUT, "검증", len(checks))

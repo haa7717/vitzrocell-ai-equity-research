@@ -19,7 +19,7 @@ V = openpyxl.load_workbook(XL, data_only=True)
 F = openpyxl.load_workbook(XL)
 D = M.load()
 KW = dict(base={}, bear=dict(case="bear"), bull=dict(case="bull"), fx1240=dict(fx=1240), fx1290=dict(fx=1290), fx1390=dict(fx=1390), fx1440=dict(fx=1440), fx9m=dict(fx=M.base(D)["fx9"]), g_dn=dict(g_adj=-.02), g_up=dict(g_adj=.02), m_dn=dict(m_adj=-.02), m_up=dict(m_adj=.02),
-          nb0=dict(new_mult=0), nb3300=dict(new_mult=5), noexp=dict(expand=0), um50=dict(umat=.5), um90=dict(umat=.9), dio=dict(dio_adj=20))
+          nb0=dict(new_mult=0), nb3300=dict(new_mult=5), noexp=dict(expand=0), um50=dict(umat=.5), um90=dict(umat=.9), dio=dict(dio_adj=20), done_max=dict(done=float(D["dart_3q26"].set_index("key").loc["capex", "m9_2026"]) / 1e8), exp4_0=dict(exp4=0))
 CL = openpyxl.utils.get_column_letter
 
 
@@ -110,12 +110,70 @@ def test_changing_yearly_and_date_inputs(tmp_path):
     import datetime as dt
     d = copy.deepcopy(D)
     d["a"]["yearly"]["g_bobbin"]["base"] = [.06] * 5
-    d["a"]["case_scalar"]["fx"]["base"] = 1400
+    d["a"]["yearly"]["fx"]["base"] = [1400] * 5
     d["a"]["common"]["val_date"]["value"] = "2026-11-30"
     ed = [("Assumptions", f"{c}{J['AY']['g_bobbin']}", .06) for c in "IJKLM"] + [("Assumptions", f"{c}{J['AY']['fx']}", 1400) for c in "IJKLM"] + [("Assumptions", J["CM"]["val_date"], dt.date(2026, 11, 30))]
     wb = _patched(tmp_path, ed)
     assert wb["Cases"][f"K{J['CR']['base']}"].value == pytest.approx(M.run(d=d)["value"], abs=.5)
     assert wb["Cases"][f"K{J['CR']['bear']}"].value == pytest.approx(M.run(d=d, case="bear")["value"], abs=.5)
+
+
+def test_each_year_fx_is_connected(tmp_path):
+    """연도별 환율을 서로 다르게 넣으면 해당 연도 매출에 반영되고 파이썬 결과와 같아야 한다."""
+    d = copy.deepcopy(D)
+    path = [1380, 1360, 1340, 1320, 1300]
+    d["a"]["yearly"]["fx"]["base"] = path
+    d["a"]["yearly"]["fx"]["bear"] = [1300, 1280, 1260, 1240, 1220]
+    ed = [("Assumptions", f"{c}{J['AY']['fx']}", v) for c, v in zip("IJKLM", path)] + [("Assumptions", f"{c}{J['AY']['fx']}", v) for c, v in zip("NOPQR", d["a"]["yearly"]["fx"]["bear"])]
+    wb = _patched(tmp_path, ed)
+    for i, v in enumerate(path, 3):
+        assert cell(wb, "Revenue", "usd", j=i) == v
+    for c in ("base", "bear", "noexp", "fx1240"):
+        r = M.run(d=d, **KW[c])
+        assert wb["Cases"][f"K{J['CR'][c]}"].value == pytest.approx(r["value"], abs=.5)
+        for i, j in enumerate([1, 3, 4, 5, 6, 7]):
+            assert cell(wb, "Revenue", "rev", c, j) == pytest.approx(r["tab"].rev.iloc[i], abs=.01)
+    assert wb["Cases"][f"K{J['CR']['fx1240']}"].value == pytest.approx(V["Cases"][f"K{J['CR']['fx1240']}"].value, abs=.5)
+
+
+def test_expansion_spent_amount_is_not_double_counted(tmp_path):
+    """기집행액과 4Q26 투자액을 바꿔도 총투자액은 계획과 같고, 1~9월 취득액은 변하지 않는다."""
+    d = copy.deepcopy(D)
+    d["a"]["common"]["exp_done"]["value"], d["a"]["common"]["exp_4q26"]["value"] = 50, 80
+    wb = _patched(tmp_path, [("Assumptions", J["CM"]["exp_done"], 50), ("Assumptions", J["CM"]["exp_4q26"], 80)])
+    assert cell(wb, "CAPEX_DA", "cum", j=7) == pytest.approx(1220)
+    assert cell(wb, "CAPEX_DA", "tot", j=0) == pytest.approx(cell(V, "CAPEX_DA", "tot", j=0))
+    assert sum(cell(wb, "CAPEX_DA", "exp", j=j) for j in range(3, 8)) == pytest.approx(1220 - 50 - 80)
+    for c in ("base", "bear", "bull", "noexp", "nb0"):
+        assert wb["Cases"][f"K{J['CR'][c]}"].value == pytest.approx(M.run(d=d, **KW[c])["value"], abs=.5)
+    assert wb["Checks"][f"F{J['CHK']}"].value == "모두 통과"
+
+
+def test_run_and_no_run_start_from_same_state():
+    """실행과 미실행은 평가기준일까지의 현금흐름이 같고, 4Q26 차이는 남은 9일분 투자뿐이다."""
+    assert cell(V, "DCF", "roll") == pytest.approx(cell(V, "DCF", "roll", "noexp"), abs=1e-6)
+    diff = cell(V, "DCF", "cf", "noexp", 1) - cell(V, "DCF", "cf", "base", 1)
+    assert diff == pytest.approx(60 * 9 / 92, abs=1e-6)
+    assert cell(V, "DCF", "before", j=1) + cell(V, "DCF", "cf", j=1) == pytest.approx(cell(V, "DCF", "fcff", j=1))
+
+
+def test_sensitivities_replace_base_value(tmp_path):
+    """소송과 필요현금을 기본에 반영한 뒤에도 민감도는 대체값으로 한 번만 차감한다."""
+    d = copy.deepcopy(D)
+    d["a"]["common"]["itron_p"]["value"], d["a"]["common"]["opcash"]["value"] = .5, .02
+    wb = _patched(tmp_path, [("Assumptions", J["CM"]["itron_p"], .5), ("Assumptions", J["CM"]["opcash"], .02)])
+    assert wb["Cases"][f"K{J['CR']['base']}"].value == pytest.approx(M.run(d=d)["value"], abs=.5)
+    for key, com, v in (("itron", "itron_p", 1.0), ("opc", "opcash", .05)):
+        e = copy.deepcopy(d)
+        e["a"]["common"][com]["value"] = v
+        assert wb["Cases"][J["OS"][key]].value == pytest.approx(M.run(d=e)["value"], abs=.5)
+
+
+@pytest.mark.parametrize("ref,v", [("tg", .095), ("val_date", "2027-01-05"), ("exp_done", 1200), ("itron_p", 1.5)])
+def test_invalid_input_is_flagged(tmp_path, ref, v):
+    import datetime as dt
+    wb = _patched(tmp_path, [("Assumptions", J["CM"][ref], dt.date.fromisoformat(v) if isinstance(v, str) else v)])
+    assert wb["Summary"]["C8"].value == "입력 확인" and wb["Summary"]["C11"].value == "확인 필요"
 
 
 def test_irr_solves_to_zero():

@@ -84,17 +84,22 @@ def base(d):
     return o
 
 
-def run(case="base", fx=None, g_adj=0.0, m_adj=0.0, new_mult=1.0, expand=1, umat=None, dio_adj=0.0, wacc=None, tg=None, ronic=None, d=None):
+def run(case="base", fx=None, g_adj=0.0, m_adj=0.0, new_mult=1.0, expand=1, umat=None, dio_adj=0.0, done=None, exp4=None, wacc=None, tg=None, ronic=None, d=None):
     d = d or load()
     o = base(d)
     c, a = o["c"], d["a"]
     y = {k: v[case] for k, v in a["yearly"].items()}
-    fx27 = fx or a["case_scalar"]["fx"][case]
+    fxy = [fx] * 5 if fx else y["fx"]
+    spent = c["exp_done"] if done is None else done
+    exp4 = c["exp_4q26"] if exp4 is None else exp4
+    v0, b0, ye = (dt.date.fromisoformat(c["val_date"]), dt.date.fromisoformat(c["bs_date"]), dt.date(2026, 12, 31))
+    stub, passed = (ye - v0).days, (v0 - b0).days
+    share = stub / (ye - b0).days
     um = o["umat"] if umat is None else umat
     t = c["tax"]
     X = ["4Q26", "2027", "2028", "2029", "2030", "2031"]
-    usd = [o["fx"].usd_4q26] + [fx27] * 5
-    cad = [o["fx"].cad_4q26] + [fx27 * o["cad_x"]] * 5
+    usd = [o["fx"].usd_4q26] + fxy
+    cad = [o["fx"].cad_4q26] + [v * o["cad_x"] for v in fxy]
     lag = c["fx_lag"] / 4
     usd_c = [o["fx"].usd_3q26 * c["fx_lag"] + o["fx"].usd_4q26 * (1 - c["fx_lag"])] + [usd[max(i - 1, 0)] * lag + usd[i] * (1 - lag) for i in range(1, 6)]
     k4 = o["fx9"] / o["fx"].usd_4q25 - 1
@@ -151,13 +156,16 @@ def run(case="base", fx=None, g_adj=0.0, m_adj=0.0, new_mult=1.0, expand=1, umat
         exist.append(e)
     rou = -P.depreciation["rou"] / 1e5 / .75
     maint = [o["maint"] * (rev[i] - nb[i]) for i in range(6)]
-    ex = [c["exp_4q26"] * expand] + [v * expand for v in y["exp_capex"]]
+    # 증설: 계획 총액 - 기집행 - 4Q26 = 잔여액. 4Q26 중 평가기준일 이전 일수분은 미실행이어도 이미 쓴 돈
+    left = max(0, c["exp_plan"] - spent - exp4)
+    ex = [exp4 * (1 - share + share * expand)] + [v / sum(y["exp_capex"]) * left * expand for v in y["exp_capex"]]
+    ex_dep = [exp4] + ex[1:]
     cip = P.close["cip"] / 1e5
     dm, de = [], []
     for i in range(6):
         frac = .25 if i == 0 else 1
         dm.append(((cip if i == 0 else cip + sum(maint[:i])) + (maint[i] / 2 if i else maint[0] / 2)) / c["life_m"] * frac)
-        de.append((sum(ex[:i]) + ex[i] / 2) / c["life_e"] * frac)
+        de.append((sum(ex_dep[:i]) + ex_dep[i] / 2) / c["life_e"] * frac * (1 if i == 0 else expand))
     rou_ = [rou / 4] + [rou] * 5
     ppa = [o["ppa_left"] / 16] + [o["ppa_left"] / 4] * 3 + [o["ppa_left"] * 3 / 16, 0]
     oam = [o["oth_am9"] / 3] + [o["oth_am9"] / .75] * 5
@@ -184,22 +192,19 @@ def run(case="base", fx=None, g_adj=0.0, m_adj=0.0, new_mult=1.0, expand=1, umat
     capex = [maint[i] + ex[i] + rou_[i] + oam[i] for i in range(6)]
     fcff = [ebit[i] * (1 - t) + da[i] - capex[i] - dn[i] for i in range(6)]
     # 할인
-    v0, b0, ye = (dt.date.fromisoformat(c["val_date"]), dt.date.fromisoformat(c["bs_date"]), dt.date(2026, 12, 31))
     beta = c["beta_raw"] * 2 / 3 + 1 / 3
     w = c["rf"] + beta * c["mrp"] if wacc is None else wacc
     tg = c["tg"] if tg is None else tg
     ron = c["ronic"] if ronic is None else ronic
-    stub = (ye - v0).days
-    passed = (v0 - b0).days
-    share = stub / (ye - b0).days
     n = [stub / 365 / 2] + [stub / 365 + i + .5 for i in range(5)]
-    f = [fcff[0] * share] + fcff[1:]
+    before = (fcff[0] + ex[0]) * (1 - share) - exp4 * (1 - share)
+    f = [fcff[0] - before] + fcff[1:]
     pv = [x / (1 + w) ** k for x, k in zip(f, n)]
     tv = ebit[-1] * (1 - t) * (1 + tg) * (1 - tg / ron) / (w - tg)
     pv_tv = tv / (1 + w) ** n[-1]
     ev = sum(pv) + pv_tv
     fin9 = b9("cash") + b9("st_fin") + b9("lt_fin") - o["F"].restricted
-    roll = fcff[0] * (1 - share) + fin9 * c["fin_yield"] * passed / 365 * (1 - t)
+    roll = before + fin9 * c["fin_yield"] * passed / 365 * (1 - t)
     reval = (o["F"].usd_cash + o["F"].usd_fin) * (o["fx"].usd_spot - o["fx"].usd_sep) / 1e8
     fin = fin9 + roll + reval
     lease = b9("lease_st") + b9("lease_lt")
@@ -219,7 +224,7 @@ def run(case="base", fx=None, g_adj=0.0, m_adj=0.0, new_mult=1.0, expand=1, umat
                             exist=exist, ppa=ppa, usd_c=usd_c, cad=cad, ni=ni, **{k: R[k] for k in G}), index=X)
     rev26, op26 = o["rev9"] + rev[0], o["op9"] + ebit[0]
     return dict(tab=tab, value=eq * 1e8 / sh, ev=ev, eq=eq, pv=sum(pv), pv_tv=pv_tv, fin9=fin9, roll=roll, reval=reval, fin=fin, lease=lease, pension=pen, itron=itron,
-                wacc=w, shares=sh, rev26=rev26, op26=op26, ni26=ni[0], base=o, nwc=nwc, ar=ar, inv=inv, adv=adv, ap=ap, bal=bal, share=share)
+                wacc=w, shares=sh, rev26=rev26, op26=op26, ni26=ni[0], base=o, nwc=nwc, ar=ar, inv=inv, adv=adv, ap=ap, bal=bal, share=share, before=before)
 
 
 if __name__ == "__main__":

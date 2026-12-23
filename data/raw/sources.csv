@@ -7,7 +7,7 @@ D5,비츠로셀 / DART 및 KIND,2025년 사업보고서 (접수번호 2026031700
 S1,StockAnalysis (S&P Global),082920 연간 및 분기 재무,2026-12-19,시장 데이터,https://stockanalysis.com/quote/kosdaq/082920/financials/,"2021~2025 연간, 분기 손익"
 S2,StockAnalysis (S&P Global),082920 현금흐름표 및 재무상태표,2026-10-05,시장 데이터,https://stockanalysis.com/quote/kosdaq/082920/financials/cash-flow-statement/,"감가상각비, CAPEX 5개년"
 S3,StockAnalysis (S&P Global),082920 통계,2026-12-15,시장 데이터,https://stockanalysis.com/quote/kosdaq/082920/statistics/,5년 베타 0.60
-M1,한국경제 코리아마켓,비츠로셀 시세,2026-12-23,시장 데이터,https://markets.hankyung.com/stock/082920,"12월 22일 종가 23,700원 (12월 23일 장중가에서 등락폭 역산)"
+M1,한국경제 코리아마켓,비츠로셀 시세,2026-12-23,시장 데이터,https://markets.hankyung.com/stock/082920,"52주 최고가와 최저가"
 M2,아시아경제,원달러 환율 마감,2026-12-22,언론,https://view.asiae.co.kr/article/2026122215364503609,현물 환율 1339.3원
 M3,아주경제 (한국은행 인용),2026년 분기 평균 환율,2026-09-30,언론,https://www.ajunews.com/view/20260930163849201,"4Q25 1448.0, 1Q26 1466.9, 2Q26 1501.9, 3Q26 1419.6"
 M4,X-Rates,월평균 원달러 환율,2026-12-21,시장 데이터,https://www.x-rates.com/average/?from=USD&to=KRW&amount=1&year=2026,"4Q26 월평균, 2024~2025 월평균"
@@ -19,7 +19,6 @@ N2,디일렉,3분기 실적과 신사업 계획,2026-11-13,언론,https://www.th
 N3,이데일리,Itron 손해배상 소송,2026-05-14,언론 (공시 인용),https://edaily.co.kr/News/Read?mediaCodeNo=257&newsId=05097126645448920,청구액 793만 달러
 N4,이데일리,창고 화재 - 삼성증권,2026-09-02,언론,https://www.edaily.co.kr/News/Read?newsId=02578086645576184,창고 2개 동 중 1개 동 화재
 N5,파이낸셜뉴스,IBK투자증권 화재 피해 추정,2026-09-01,언론,https://www.fnnews.com/news/202609010729529604,최대 300~400억원 추정
-N6,CNews,삼성증권 추정치,2026-12-09,언론,http://www.thecommoditiesnews.com/news/articleView.html?idxno=12292,"2026E 매출 3,032억원, 영업이익 849억원, 4Q26E 884/248억원, 목표주가 33,000원 (11월 13일 보고서 인용)"
 N7,글로벌이코노믹,상반기 실적,2026-08-13,언론,https://www.g-enews.com/article/Securities/2026/08/202608131037105611923c501012_1,2분기 임원 퇴직금 약 29억원
 N8,이데일리,2017년 화재보험금 수령,2017-10-12,언론,https://edaily.co.kr/News/Read?mediaCodeNo=257&newsId=03840886616092264,보험금 433.5억원
 N9,한국경제 코리아마켓,컨센서스 (8월 말),2026-08-28,언론,https://markets.hankyung.com/stock/082920,"2027E 매출 3,600억원, 영업이익 1,073억원"
@@ -41,3 +40,5 @@ M11,투어코리아 (네이버페이 증권 인용),주요 통화 환율,2026-12
 M12,"fxcod, wonforecast",원캐나다달러 환율,2026-11~12,시장 데이터,https://fxcod.com/cad-calculator,"4Q26 평균 940원 산정용 관측치 (11월 11일 939.0원, 12월 11일 923.6원, 12월 22일 932.5원)"
 N16,이데일리,2분기 실적 - 삼성증권,2026-07-22,언론,https://marketin.edaily.co.kr/News/ReadE?newsId=02807686645517472,"인센티브 등 일회성 약 40억원, 북미 경쟁사 화재 영향"
 P4,"야후 재팬, 10jqka, Yahoo Finance",비교기업 종가,2026-12-18~22,시장 데이터,https://finance.yahoo.co.jp/quote/6810.T,"Maxell 2,294엔, EVE Energy 40.81위안, EnerSys 135.14달러 (12월 18일)"
+M13,"매일경제, Investing.com",비츠로셀 일별 주가,2026-12-22,시장 데이터,https://kr.investing.com/equities/vitzrocell-co-ltd-historical-data,"12월 22일 종가 23,700원. Investing.com 일별 표에서 확인, 매일경제 일별 시세(stock.mk.co.kr/price/foreigner/KR7082920000)는 작성자가 별도 확인"
+K2,삼성증권 (장정훈),비츠로셀 Company Update,2026-11-13,증권사 보고서,https://www.samsungpop.com/common.do?cmd=down&contentType=application%2Fpdf&fileName=2010%2F2026111307552266K_02_07.pdf&inlineYn=Y&saveKey=research.pdf,"사업별과 분기별 추정, 목표주가 산정, 3분기 FnGuide 컨센서스 대비 차이. PDF 원문 6쪽을 직접 확인(12월 23일). 다운로드 링크는 만료될 수 있음"
