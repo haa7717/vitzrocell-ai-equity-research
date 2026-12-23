@@ -16,3 +16,8 @@ Thumbs.db
 # Temporary files
 ~$*
 *.tmp
+
+# API 원본과 키
+data/api/
+.env
+.pytest_cache/

@@ -1,6 +1,5 @@
 pandas>=2.0
-numpy>=1.26
-matplotlib>=3.8
 openpyxl>=3.1
-jupyter>=1.0
-nbclient>=0.10
+weasyprint>=60
+pytest>=8.0
+opendartreader>=0.4
